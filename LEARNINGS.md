@@ -10,3 +10,4 @@
 | 2026-12-18 | Memory with monitoring stack | node 3.781GiB / 9.95GiB; Mac System-wide memory free percentage: 46% |  |
 | 2026-12-18 | Grafana memory, measured | now 270 MiB, 1h peak 291 MiB, limit 512Mi | Steady state already exceeded the old 256Mi limit |
 | 2026-12-18 | Incident 1: Grafana OOMKilled | 256Mi -> 512Mi, 6 restarts before fix | Startup dashboard load exceeded limit; fixed via Git |
+| 2026-12-18 | Incident 2: otel-operator sync Unknown | chart schema rejected kubeRBACProxy key | Removed key; now render charts locally before pushing |
