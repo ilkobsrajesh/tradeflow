@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: settlement, namespace: tradeflow, labels: { app: settlement } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: settlement } }
+  template:
+    metadata: { labels: { app: settlement } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: settlement
+          image: tradeflow/settlement:0.1.0
+          imagePullPolicy: Never
+          env:
+            - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
+            - { name: PGHOST, value: postgres }
+            - { name: PGDATABASE, value: tradeflow }
+            - { name: PGSSLMODE, value: disable }
+            - name: PGUSER
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: username } }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
+            - { name: OTEL_SERVICE_NAME, value: settlement }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-agent-collector.observability.svc.cluster.local:4318" }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }

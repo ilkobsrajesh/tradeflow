@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata: { name: order-api, namespace: tradeflow, labels: { app: order-api } }
+spec:
+  selector: { app: order-api }
+  ports: [{ name: http, port: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: order-api, namespace: tradeflow, labels: { app: order-api } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: order-api } }
+  template:
+    metadata: { labels: { app: order-api } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: order-api
+          image: tradeflow/order-api:0.1.0
+          imagePullPolicy: Never
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
+            - { name: PGHOST, value: postgres }
+            - { name: PGDATABASE, value: tradeflow }
+            - { name: PGSSLMODE, value: disable }
+            - name: PGUSER
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: username } }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
+            - { name: OTEL_SERVICE_NAME, value: order-api }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-agent-collector.observability.svc.cluster.local:4318" }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 20, periodSeconds: 10 }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }
