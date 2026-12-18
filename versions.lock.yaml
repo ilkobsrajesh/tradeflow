@@ -13,5 +13,6 @@ cluster:
   name: tradeflow
   argocd_server: "v3.6.1"
   node_image: "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
-charts: {}
+charts:
+  kube_prometheus_stack: "96.7.0"
 images: {}

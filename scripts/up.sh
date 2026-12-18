@@ -27,6 +27,9 @@ kubectl --context "$CTX" apply -n argocd --server-side --force-conflicts \
 kubectl --context "$CTX" -n argocd wait --for=condition=Available deployment --all --timeout=300s
 kubectl --context "$CTX" -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 
+echo "==> Secrets"
+./scripts/secrets.sh
+
 if [ -f gitops/bootstrap/root-app.yaml ]; then
   echo "==> Root app"
   kubectl --context "$CTX" apply -f gitops/bootstrap/root-app.yaml
