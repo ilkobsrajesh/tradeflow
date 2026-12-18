@@ -15,6 +15,7 @@ defaultRules:
 
 prometheus:
   prometheusSpec:
+    enableRemoteWriteReceiver: true
     retention: 3d
     retentionSize: 4GB
     # Pick up ServiceMonitors, PodMonitors and rules from every namespace, not only this release.
@@ -37,6 +38,18 @@ alertmanager:
       limits: { memory: 128Mi }
 
 grafana:
+  additionalDataSources:
+    - name: Tempo
+      type: tempo
+      uid: tempo
+      url: http://tempo.observability.svc:3200
+      jsonData:
+        tracesToLogsV2: { datasourceUid: loki, filterByTraceID: true, spanStartTimeShift: "-5m", spanEndTimeShift: "5m" }
+        serviceMap: { datasourceUid: prometheus }
+    - name: Loki
+      type: loki
+      uid: loki
+      url: http://loki.observability.svc:3100
   admin:
     existingSecret: grafana-admin
     userKey: admin-user
