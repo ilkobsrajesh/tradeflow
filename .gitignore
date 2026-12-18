@@ -1,0 +1,10 @@
+*.bak
+.env
+.env.*
+*.key
+*.pem
+secrets/
+kubeconfig*
+.DS_Store
+__pycache__/
+.venv/
