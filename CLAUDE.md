@@ -31,7 +31,7 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 ## Current status
 - Month 1. Done: kind, Argo CD app-of-apps, Prometheus/Grafana, OTel Operator and Collector, Tempo, Loki, Kafka, Postgres.
 - Built: order-api (Go) and settlement (Python) via Argo CD, first end-to-end trace across Kafka. All 10 apps Synced/Healthy.
-- Next: Risk (Java), Matching (Go), market-data simulator; then SLOs, alerts, resilience.
+- Next: Risk (Java, operator auto-instrumentation), Matching (Go), market-data simulator, trader load generator, flagd fault switches; then SLOs, alerts, resilience.
 
 ## "Stop for the day"
 1. Update Current status (3 lines at most) and the node states in docs/PROGRESS.md.
