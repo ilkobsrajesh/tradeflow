@@ -7,5 +7,3 @@ manager:
 admissionWebhooks:
   certManager:
     enabled: true
-kubeRBACProxy:
-  enabled: false
