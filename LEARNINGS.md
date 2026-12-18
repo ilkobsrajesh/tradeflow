@@ -12,3 +12,5 @@
 | 2026-12-18 | Incident 1: Grafana OOMKilled | 256Mi -> 512Mi, 6 restarts before fix | Startup dashboard load exceeded limit; fixed via Git |
 | 2026-12-18 | Incident 2: otel-operator sync Unknown | chart schema rejected kubeRBACProxy key | Removed key; now render charts locally before pushing |
 | 2026-12-18 | Memory with OTel pipeline, Tempo, Loki | node 5.824GiB / 9.95GiB; Mac System-wide memory free percentage: 52% |  |
+| 2026-12-18 | Memory with Kafka and Postgres | node 6.59GiB / 9.95GiB; Mac System-wide memory free percentage: 53% |  |
+| 2026-12-18 | Incident 3: postgres CreateContainerConfigError | Secret postgres-auth missing | Cluster-only secret not created by bootstrap; secrets.sh fixed to pipe values via stdin |
