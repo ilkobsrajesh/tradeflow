@@ -32,13 +32,19 @@ flowchart LR
   classDef doing fill:#f9a825,color:#000
   classDef next fill:#9e9e9e,color:#fff
   classDef blocked fill:#c62828,color:#fff
-  class A,B,C done
-  class D doing
-  class E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
+  class A,B,C,D,E,F,G,H,I done
+  class J doing
+  class K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
 ```
 
 | Item | State | Evidence |
 |---|---|---|
-| Docker limits | Built | 6 CPUs, 10496 MiB |
+| Docker limits | Built | 6 CPUs, 14 GB VM (docker info: 13.6 GiB) |
 | kind and Argo CD | Built | up.sh build 120 s; node 1.29 GiB |
-| GitHub and app-of-apps | Doing | |
+| GitHub and app-of-apps | Built | root app + 9 child apps, all Synced/Healthy |
+| Prometheus and Grafana | Built | Grafana limit 512Mi (OOMKilled at 256Mi) |
+| OTel Operator and Collector | Built | agent + gateway collectors, cert-manager |
+| Tempo and Loki | Built | Grafana data sources wired |
+| Kafka and Postgres | Built | Kafka KRaft single broker |
+| Order API and Settlement | Built | first end-to-end trace across Kafka |
+| Risk, Matching, market data | Doing | |
