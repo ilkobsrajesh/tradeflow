@@ -15,3 +15,4 @@
 | 2026-12-18 | Memory with Kafka and Postgres | node 6.59GiB / 9.95GiB; Mac System-wide memory free percentage: 53% |  |
 | 2026-12-18 | Incident 3: postgres CreateContainerConfigError | Secret postgres-auth missing | Cluster-only secret not created by bootstrap; secrets.sh fixed to pipe values via stdin |
 | 2026-12-18 | Memory with Kafka and Postgres | node 6.636GiB / 9.95GiB; Mac System-wide memory free percentage: 56% |  |
+| 2026-12-19 | Incident 4: Docker engine 500 after resize | settings file edited by script | Restored backup, resized via Docker Settings; change app settings through the app |

@@ -10,7 +10,7 @@ Full plan: docs/PLAN.md (read only when I ask). Progress: docs/PROGRESS.md.
 
 ## Me and machine
 Senior DevOps engineer, new to AI concepts. Skip Kubernetes basics; explain AI concepts with an analogy and the end-to-end flow.
-Personal Mac, M4 Pro, 24 GB, zsh. Docker Desktop: 6 CPUs, 10 GB. Ollama runs natively on macOS.
+Personal Mac, M4 Pro, 24 GB, zsh. Docker Desktop: 6 CPUs, 14 GB. Ollama runs natively on macOS.
 
 ## Stack
 kind (1 node, context kind-tradeflow), Argo CD, Prometheus, Grafana, Alertmanager, OTel Operator and Collector, Tempo, Loki, Kafka, Postgres, flagd, LiteLLM, Ollama.

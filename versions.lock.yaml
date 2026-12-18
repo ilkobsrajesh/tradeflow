@@ -2,7 +2,7 @@
 recorded: 2026-12-18
 host:
   docker_engine: "28.5.1"
-  docker_vm: { cpus: 6, memory_mib: 10496 }
+  docker_vm: { cpus: 6, memory_mib: 14336 }
 cli:
   kind: "v0.33.0"
   kubectl: "v1.37.2"
