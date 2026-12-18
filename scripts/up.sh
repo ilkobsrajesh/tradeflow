@@ -8,8 +8,9 @@ ARGOCD_VERSION="$(awk -F'"' '/argocd_server:/{print $2}' versions.lock.yaml)"
 SECONDS=0
 
 echo "==> Docker"
-docker info >/dev/null 2>&1 || { open -a Docker; for i in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 3; done; }
-docker info >/dev/null 2>&1 || { echo "Docker did not start"; exit 1; }
+t(){ perl -e 'alarm shift; exec @ARGV' "$@"; }   # macOS has no timeout(1)
+t 5 docker info >/dev/null 2>&1 || { open -a Docker; for i in $(seq 1 60); do t 5 docker info >/dev/null 2>&1 && break; sleep 3; done; }
+t 5 docker info >/dev/null 2>&1 || { echo "Docker did not start or engine is hung; try: docker desktop restart"; exit 1; }
 
 echo "==> Cluster ${CLUSTER}"
 if kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
