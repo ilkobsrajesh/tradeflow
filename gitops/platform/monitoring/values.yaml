@@ -43,8 +43,8 @@ grafana:
     passwordKey: admin-password
   defaultDashboardsTimezone: browser
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 256Mi }
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 512Mi }
 
 prometheusOperator:
   resources:
