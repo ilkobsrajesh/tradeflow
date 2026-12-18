@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tradeflow-data
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ilkobsrajesh/tradeflow.git
+    targetRevision: main
+    path: gitops/platform/tradeflow-data
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tradeflow
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - ServerSideApply=true

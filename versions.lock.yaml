@@ -19,4 +19,6 @@ charts:
   cert_manager: "v1.22.0"
   opentelemetry_operator: "0.132.0"
   kube_prometheus_stack: "96.7.0"
-images: {}
+images:
+  kafka: "apache/kafka:4.4.0"
+  postgres: "postgres:19.0-alpine"
