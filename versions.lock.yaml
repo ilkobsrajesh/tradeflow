@@ -20,5 +20,8 @@ charts:
   opentelemetry_operator: "0.132.0"
   kube_prometheus_stack: "96.7.0"
 images:
+  golang_build: "golang:1.27.5-alpine"
+  python_base: "python:3.15.3-slim"
+  distroless: "gcr.io/distroless/static-debian12:nonroot"
   kafka: "apache/kafka:4.4.0"
   postgres: "postgres:19.0-alpine"

@@ -28,6 +28,9 @@ kubectl --context "$CTX" apply -n argocd --server-side --force-conflicts \
 kubectl --context "$CTX" -n argocd wait --for=condition=Available deployment --all --timeout=300s
 kubectl --context "$CTX" -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 
+echo "==> Service images"
+./scripts/build.sh
+
 echo "==> Secrets"
 ./scripts/secrets.sh
 
