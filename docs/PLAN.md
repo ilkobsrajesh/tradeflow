@@ -10,7 +10,6 @@ Week N starts 2026-12-16 plus 7 x (N-1) days.
 - W4: Risk (Java, gRPC), Matching (Go), market-data simulator, trader load generator, flagd fault switches.
 - W5 (experiment): scale risk from 1 to 2 to 3 to 4 pods under load. Measure the rebalance pause, partition assignment, per-partition lag and throughput; confirm a 4th pod sits idle with 3 partitions, and that one client's orders stay on one pod.
 - W5: SLOs (order acceptance latency, settlement within window, market-data freshness), burn-rate alerts to phone, persistent queues and retry in the Collector, tail sampling. Chaos: backend down, consumer lag, stuck settlement. Milestone 1 demo.
-- W5 (chaos session, after SLOs and alerts): run all three flagd faults (risk delay, settlement pause, market-data freeze), each with a written hypothesis covering lag, SLO impact, alert timing and recovery; record results and write it up.
 
 ## Month 2: LLMOps through the client service assistant (weeks 6-10, ends 2027-02-23)
 - W6 (first): Margin service: an end-of-day Kubernetes CronJob that computes initial and variation margin from positions and market-data prices, stores margin calls in Postgres; SLO: the margin run completes by its cutoff. Textbook, simplified rules and fictional names only.
@@ -28,6 +27,7 @@ Week N starts 2026-12-16 plus 7 x (N-1) days.
 
 ## Month 4: AIOps and AI SRE (weeks 16-19, ends 2027-04-27)
 - W16-17: metric anomaly detection, log clustering, alert correlation and noise reduction.
+- W18 (chaos session, doubles as AIOps evaluation): run every fault (flagd risk delay, settlement pause, market-data freeze, backend down, plus AI faults such as model rate limits and invalid JSON), each with a written hypothesis; record system behaviour (lag, SLO impact, alert timing, recovery) and how well OpsDesk, K8sGPT and HolmesGPT diagnose it.
 - W18: K8sGPT and HolmesGPT vs OpsDesk on the same injected incidents: time to detect, time to root cause, accuracy.
 - W19: indirect prompt injection via log and order data; optional Go tool; optional eBPF auto-instrumentation.
 
