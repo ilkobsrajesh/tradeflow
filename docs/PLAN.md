@@ -8,6 +8,7 @@ Week N starts 2026-12-16 plus 7 x (N-1) days.
 - W2: Prometheus, Grafana, Alertmanager; cert-manager; OTel Operator; Collector agent (DaemonSet) and gateway (Deployment); Tempo; Loki. ADR-002 telemetry architecture.
 - W3: Kafka (single broker) and Postgres; Order API (Go) and Settlement (Python) with auto-instrumentation; trace context across REST and Kafka.
 - W4: Risk (Java, gRPC), Matching (Go), market-data simulator, trader load generator, flagd fault switches.
+- W5 (experiment): scale risk from 1 to 2 to 3 to 4 pods under load. Measure the rebalance pause, partition assignment, per-partition lag and throughput; confirm a 4th pod sits idle with 3 partitions, and that one client's orders stay on one pod.
 - W5: SLOs (order acceptance latency, settlement within window, market-data freshness), burn-rate alerts to phone, persistent queues and retry in the Collector, tail sampling. Chaos: backend down, consumer lag, stuck settlement. Milestone 1 demo.
 
 ## Month 2: LLMOps through the client service assistant (weeks 6-10, ends 2027-02-23)
