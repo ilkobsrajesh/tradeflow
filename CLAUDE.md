@@ -29,9 +29,9 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 - Label work Designed, Built or Measured. Numbers go in LEARNINGS.md.
 
 ## Current status
-- Month 1. Done: kind, Argo CD app-of-apps, Prometheus/Grafana, OTel Operator and Collector, Tempo, Loki, Kafka, Postgres.
-- Built: order-api (Go) and settlement (Python) via Argo CD, first end-to-end trace across Kafka. All 10 apps Synced/Healthy.
-- Next: Risk (Java, operator auto-instrumentation), Matching (Go), market-data simulator, trader load generator, flagd fault switches; then SLOs, alerts, resilience.
+- Month 1. Done: platform (Argo CD, Prometheus/Grafana, OTel, Tempo, Loki, Kafka, Postgres) and the full order flow: order-api, risk, matching, settlement, market-data, trader-sim, flagd faults.
+- Built: SLIs, SLO burn-rate alerts to ntfy, idempotent consumers, gateway persistent queues and tail sampling. All 11 apps Synced/Healthy.
+- Next: retest the Tempo outage after the incident 6 fix, consumer scaling experiment (risk 1 to 4 pods), Milestone 1 demo; then Margin job (month 2).
 
 ## "Stop for the day"
 1. Update Current status (3 lines at most) and the node states in docs/PROGRESS.md.

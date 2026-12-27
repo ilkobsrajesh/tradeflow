@@ -32,19 +32,20 @@ flowchart LR
   classDef doing fill:#f9a825,color:#000
   classDef next fill:#9e9e9e,color:#fff
   classDef blocked fill:#c62828,color:#fff
-  class A,B,C,D,E,F,G,H,I done
-  class J doing
-  class K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,L0 next
+  class A,B,C,D,E,F,G,H,I,J done
+  class K doing
+  class L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,L0 next
 ```
 
 | Item | State | Evidence |
 |---|---|---|
 | Docker limits | Built | 6 CPUs, 14 GB VM (docker info: 13.6 GiB) |
 | kind and Argo CD | Built | up.sh build 120 s; node 1.29 GiB |
-| GitHub and app-of-apps | Built | root app + 9 child apps, all Synced/Healthy |
+| GitHub and app-of-apps | Built | root app + 10 child apps, all Synced/Healthy |
 | Prometheus and Grafana | Built | Grafana limit 512Mi (OOMKilled at 256Mi) |
 | OTel Operator and Collector | Built | agent + gateway collectors, cert-manager |
 | Tempo and Loki | Built | Grafana data sources wired |
 | Kafka and Postgres | Built | Kafka KRaft single broker |
 | Order API and Settlement | Built | first end-to-end trace across Kafka |
-| Risk, Matching, market data | Doing | |
+| Risk, Matching, market data | Built | one trace across Go, Java and Python; replay test: 0 changes; trader-sim at 2 orders/s; 3 flagd faults |
+| SLOs, alerts, resilience | Doing | SLO rules and ntfy routing built; tail sampling 26.0 -> 3.0 spans/s (Measured); to do: Tempo outage retest, scaling experiment |
