@@ -4,10 +4,20 @@ metadata: { name: otel-gateway, namespace: observability }
 spec:
   mode: deployment
   replicas: 1
+  podSecurityContext: { fsGroup: 10001 }
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 256Mi }
+    requests: { cpu: 50m, memory: 160Mi }
+    limits: { memory: 384Mi }
+  volumes:
+    - name: queue
+      persistentVolumeClaim: { claimName: otel-gateway-queue }
+  volumeMounts:
+    - { name: queue, mountPath: /var/lib/otelcol/queue }
   config:
+    extensions:
+      file_storage:
+        directory: /var/lib/otelcol/queue
+        compaction: { on_start: true, directory: /var/lib/otelcol/queue }
     receivers:
       otlp:
         protocols:
@@ -19,19 +29,33 @@ spec:
           explicit:
             buckets: [5ms, 10ms, 15ms, 20ms, 25ms, 30ms, 40ms, 50ms, 75ms, 100ms, 250ms, 300ms, 500ms, 1s, 2500ms, 5s, 10s]
         metrics_flush_interval: 15s
+      forward: {}
     processors:
       memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25 }
       batch: {}
+      tail_sampling:
+        decision_wait: 10s
+        num_traces: 20000
+        policies:
+          - { name: keep-errors, type: status_code, status_code: { status_codes: [ERROR] } }
+          - { name: keep-slow, type: latency, latency: { threshold_ms: 500 } }
+          - { name: sample-normal, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
     exporters:
       otlp/tempo:
         endpoint: tempo.observability.svc:4317
         tls: { insecure: true }
+        sending_queue: { enabled: true, storage: file_storage, queue_size: 5000 }
+        retry_on_failure: { enabled: true, initial_interval: 5s, max_interval: 30s, max_elapsed_time: 1h }
       otlphttp/loki:
         endpoint: http://loki.observability.svc:3100/otlp
+        sending_queue: { enabled: true, storage: file_storage, queue_size: 5000 }
+        retry_on_failure: { enabled: true, initial_interval: 5s, max_interval: 30s, max_elapsed_time: 1h }
       prometheusremotewrite:
         endpoint: http://prometheus-operated.monitoring.svc:9090/api/v1/write
     service:
+      extensions: [file_storage]
       pipelines:
-        traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/tempo, spanmetrics] }
-        logs:    { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/loki] }
-        metrics: { receivers: [otlp, spanmetrics], processors: [memory_limiter, batch], exporters: [prometheusremotewrite] }
+        traces/in:      { receivers: [otlp], processors: [memory_limiter], exporters: [spanmetrics, forward] }
+        traces/sampled: { receivers: [forward], processors: [tail_sampling, batch], exporters: [otlp/tempo] }
+        logs:           { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/loki] }
+        metrics:        { receivers: [otlp, spanmetrics], processors: [memory_limiter, batch], exporters: [prometheusremotewrite] }
