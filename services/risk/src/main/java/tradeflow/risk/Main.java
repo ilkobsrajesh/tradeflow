@@ -95,14 +95,19 @@ public class Main {
         }
     }
 
-    static void setStatus(Connection c, String id, String status, String reason) throws SQLException {
+    static boolean setStatus(Connection c, String id, String status, String reason) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "UPDATE orders SET status = ?, risk_reason = ?, updated_at = now() WHERE id = ?::uuid")) {
+                "UPDATE orders SET status = ?, risk_reason = ?, updated_at = now() WHERE id = ?::uuid AND status = 'NEW'")) {
             ps.setString(1, status);
             ps.setString(2, reason);
             ps.setString(3, id);
-            ps.executeUpdate();
+            return ps.executeUpdate() == 1;
         }
+    }
+
+    static void skipped(String id) {
+        Span.current().setAttribute("risk.decision", "SKIPPED_NOT_NEW");
+        log("INFO", "duplicate or replayed message skipped", Map.of("order_id", id));
     }
 
     public static void main(String[] args) throws Exception {
@@ -149,11 +154,11 @@ public class Main {
                         BigDecimal after = exposure(db, client).add(notional);
                         if (after.compareTo(LIMIT) > 0) {
                             String reason = "exposure limit exceeded: " + after.toPlainString() + " > " + LIMIT.toPlainString();
-                            setStatus(db, id, "REJECTED", reason);
+                            if (!setStatus(db, id, "REJECTED", reason)) { skipped(id); continue; }
                             Span.current().setAttribute("risk.decision", "REJECTED");
                             log("INFO", "order rejected", Map.of("order_id", id, "client_id", client, "reason", reason));
                         } else {
-                            setStatus(db, id, "RISK_APPROVED", null);
+                            if (!setStatus(db, id, "RISK_APPROVED", null)) { skipped(id); continue; }
                             producer.send(new ProducerRecord<>(OUT, client, r.value())).get();
                             Span.current().setAttribute("risk.decision", "APPROVED");
                             log("INFO", "order approved", Map.of("order_id", id, "client_id", client));

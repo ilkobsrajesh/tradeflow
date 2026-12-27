@@ -83,9 +83,12 @@ def settle(conn, order):
         time.sleep(random.uniform(0.02, 0.1))  # simulated clearing work
         amount = round(order["qty"] * order["price"], 4)
         with conn.transaction():
+            cur = conn.execute("UPDATE orders SET status = 'SETTLED', updated_at = now() WHERE id = %s AND status = 'FILLED'",
+                               (order["order_id"],))
+            if cur.rowcount == 0:
+                return None
             conn.execute("INSERT INTO settlements (order_id, amount, status) VALUES (%s, %s, 'SETTLED') "
                          "ON CONFLICT (order_id) DO NOTHING", (order["order_id"], amount))
-            conn.execute("UPDATE orders SET status = 'SETTLED', updated_at = now() WHERE id = %s", (order["order_id"],))
         return amount
 
 
@@ -113,7 +116,11 @@ def main():
                     span.set_attribute("order.id", order["order_id"])
                     span.set_attribute("client.id", order["client_id"])
                     amount = settle(conn, order)
-                    info("order settled", order_id=order["order_id"], amount=amount)
+                    if amount is None:
+                        span.set_attribute("settlement.decision", "SKIPPED_NOT_FILLED")
+                        info("duplicate or replayed message skipped", order_id=order["order_id"])
+                    else:
+                        info("order settled", order_id=order["order_id"], amount=amount)
                 except Exception as e:
                     span.record_exception(e)
                     span.set_status(Status(StatusCode.ERROR, str(e)))

@@ -18,3 +18,4 @@
 | 2026-12-19 | Incident 4: Docker engine 500 after resize | settings file edited by script | Restored backup, resized via Docker Settings; change app settings through the app |
 | 2026-12-19 | First end-to-end trace (1 order) | API 12.6 ms (publish 12.1, insert 0.4); Kafka wait ~172 ms; settle 40 ms; total ~225 ms | Publish time dominated by 10 ms writer BatchTimeout |
 | 2026-12-27 | Risk service (Java, auto-instrumented) | 3 approved and settled, 1 rejected (1,275,000 > 1,000,000) | One trace across Go, Java and Python; zero tracing code in risk |
+| 2026-12-27 | Incident 5: new consumer replayed history | matching (new group, earliest) reprocessed 3 old orders; no damage | Added status guards: each service updates only orders in the status it expects |

@@ -117,17 +117,25 @@ func marketPrice(ctx context.Context, symbol string) (float64, float64, error) {
 func reject(ctx context.Context, o order, reason string) error {
 	ctx, span := dbSpan(ctx, "UPDATE", "orders")
 	defer span.End()
-	_, err := db.Exec(ctx, `UPDATE orders SET status = 'REJECTED', risk_reason = $2, updated_at = now() WHERE id = $1::uuid`, o.OrderID, reason)
+	tag, err := db.Exec(ctx, `UPDATE orders SET status = 'REJECTED', risk_reason = $2, updated_at = now() WHERE id = $1::uuid AND status = 'RISK_APPROVED'`, o.OrderID, reason)
+	if err == nil && tag.RowsAffected() == 0 {
+		logCtx(ctx, slog.LevelInfo, "duplicate or replayed message skipped", "order_id", o.OrderID)
+		return nil
+	}
 	logCtx(ctx, slog.LevelInfo, "order rejected", "order_id", o.OrderID, "reason", reason)
 	return err
 }
 
 func fill(ctx context.Context, o order, execPrice float64) error {
 	uctx, span := dbSpan(ctx, "UPDATE", "orders")
-	_, err := db.Exec(uctx, `UPDATE orders SET status = 'FILLED', exec_price = $2, updated_at = now() WHERE id = $1::uuid`, o.OrderID, execPrice)
+	tag, err := db.Exec(uctx, `UPDATE orders SET status = 'FILLED', exec_price = $2, updated_at = now() WHERE id = $1::uuid AND status = 'RISK_APPROVED'`, o.OrderID, execPrice)
 	span.End()
 	if err != nil {
 		return err
+	}
+	if tag.RowsAffected() == 0 {
+		logCtx(ctx, slog.LevelInfo, "duplicate or replayed message skipped", "order_id", o.OrderID)
+		return nil
 	}
 	pctx, pspan := tracer.Start(ctx, outTopic+" publish", trace.WithSpanKind(trace.SpanKindProducer),
 		trace.WithAttributes(attribute.String("messaging.system", "kafka"), attribute.String("messaging.destination.name", outTopic), attribute.String("messaging.operation", "publish")))
