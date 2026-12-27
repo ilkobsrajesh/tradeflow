@@ -3,7 +3,7 @@
 Full plan: docs/PLAN.md (read only when I ask). Progress: docs/PROGRESS.md.
 
 ## The system
-- TradeFlow: a small fictional trading platform. Order API (Go) -> Kafka -> Risk (Java) -> Matching (Go) -> Kafka -> Settlement (Python) -> Postgres, plus a market-data simulator and a trader load generator. Faults switched on with flagd.
+- TradeFlow: a small fictional trading platform. Order API (Go) -> Kafka -> Risk (Java) -> Matching (Go) -> Kafka -> Settlement (Python) -> Postgres, an end-of-day Margin job (CronJob), plus a market-data simulator and a trader load generator. Faults switched on with flagd.
 - Client service assistant: clients ask about their orders, settlements and fees (RAG, tools, guardrails). Main LLMOps and AgentOps depth.
 - OpsDesk: AI SRE assistant for the on-call team (alert investigation, RCA, fix PRs with approval). Main AI SRE and AIOps depth.
 - Later: a trade-surveillance model in the risk check (MLOps).

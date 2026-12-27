@@ -11,6 +11,7 @@ Week N starts 2026-12-16 plus 7 x (N-1) days.
 - W5: SLOs (order acceptance latency, settlement within window, market-data freshness), burn-rate alerts to phone, persistent queues and retry in the Collector, tail sampling. Chaos: backend down, consumer lag, stuck settlement. Milestone 1 demo.
 
 ## Month 2: LLMOps through the client service assistant (weeks 6-10, ends 2027-02-23)
+- W6 (first): Margin service: an end-of-day Kubernetes CronJob that computes initial and variation margin from positions and market-data prices, stores margin calls in Postgres; SLO: the margin run completes by its cutoff. Textbook, simplified rules and fictional names only.
 - W6: Ollama and LiteLLM gateway (aliases, fallback), the assistant v1 with structured output and validation, OTel GenAI spans, tokens and cost per conversation.
 - W7: RAG over a fee schedule and trading rules (TEI, Qdrant), with sources. Langfuse.
 - W8: golden set, evals and an LLM judge; versioned prompt releases with canary.

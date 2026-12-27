@@ -9,7 +9,7 @@ flowchart LR
     J --> K[SLOs, alerts, resilience]
   end
   subgraph M2[Month 2: client assistant LLMOps]
-    L[Gateway and assistant v1] --> M[RAG] --> N[Evals and prompt releases] --> O[Cache, cascades, cost] --> P[Guardrails and Chaos Mesh]
+    L0[Margin end-of-day job] --> L[Gateway and assistant v1] --> M[RAG] --> N[Evals and prompt releases] --> O[Cache, cascades, cost] --> P[Guardrails and Chaos Mesh]
   end
   subgraph M3[Month 3: AgentOps]
     Q[Assistant agent with MCP tools] --> R[OpsDesk agent] --> S[Temporal, approval, CI evals] --> T[Fix as PR]
@@ -23,7 +23,7 @@ flowchart LR
   subgraph M6[Month 6: evidence]
     Y[Repo, demo, write-ups] --> Z[Interviews]
   end
-  K --> L
+  K --> L0
   P --> Q
   T --> U
   V --> W
@@ -34,7 +34,7 @@ flowchart LR
   classDef blocked fill:#c62828,color:#fff
   class A,B,C,D,E,F,G,H,I done
   class J doing
-  class K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
+  class K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,L0 next
 ```
 
 | Item | State | Evidence |
