@@ -10,7 +10,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: settlement
-          image: tradeflow/settlement:0.3.0
+          image: tradeflow/settlement:0.4.0
           imagePullPolicy: Never
           env:
             - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }

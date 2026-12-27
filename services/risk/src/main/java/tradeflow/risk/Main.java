@@ -18,6 +18,10 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -40,6 +44,27 @@ public class Main {
     static final int WINDOW_MINUTES = Integer.parseInt(env("EXPOSURE_WINDOW_MINUTES", "60"));
     static final ObjectMapper JSON = new ObjectMapper();
     static volatile boolean running = true;
+    static final String FLAGD = env("FLAGD_URL", "http://flagd.tradeflow.svc.cluster.local:8016");
+    static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
+    static int cachedDelay = 0;
+    static long cachedAt = 0;
+
+    // Fault flag from flagd (OFREP). Any error means "no fault".
+    static int delayMs() {
+        long now = System.currentTimeMillis();
+        if (now - cachedAt < 5000) return cachedDelay;
+        cachedAt = now;
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(FLAGD + "/ofrep/v1/evaluate/flags/risk-delay-ms"))
+                    .timeout(Duration.ofSeconds(1)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"context\":{}}")).build();
+            HttpResponse<String> r = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+            cachedDelay = r.statusCode() == 200 ? JSON.readTree(r.body()).path("value").asInt(0) : 0;
+        } catch (Exception e) {
+            cachedDelay = 0;
+        }
+        return cachedDelay;
+    }
 
     static String env(String k, String d) {
         String v = System.getenv(k);
@@ -147,6 +172,8 @@ public class Main {
                 }
                 for (ConsumerRecord<String, String> r : records) {
                     try {
+                        int d = delayMs();
+                        if (d > 0) { Span.current().setAttribute("fault.risk_delay_ms", d); Thread.sleep(d); }
                         JsonNode o = JSON.readTree(r.value());
                         String id = o.get("order_id").asText();
                         String client = o.get("client_id").asText();

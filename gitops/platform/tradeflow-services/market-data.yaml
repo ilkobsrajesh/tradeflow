@@ -10,7 +10,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: market-data
-          image: tradeflow/market-data:0.1.0
+          image: tradeflow/market-data:0.2.0
           imagePullPolicy: Never
           env:
             - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }

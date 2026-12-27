@@ -17,6 +17,27 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS prices (
   symbol text PRIMARY KEY, price numeric(18,4) NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())"""
 running = True
 
+FLAGD = os.environ.get("FLAGD_URL", "http://flagd.tradeflow.svc.cluster.local:8016")
+_flag_cache = {}
+
+
+def flag(key, default):
+    """Fault flag from flagd (OFREP), cached for 5 seconds. Any error means "no fault"."""
+    import urllib.request
+    hit = _flag_cache.get(key)
+    if hit and time.time() - hit[1] < 5:
+        return hit[0]
+    value = default
+    try:
+        req = urllib.request.Request(f"{FLAGD}/ofrep/v1/evaluate/flags/{key}", data=b'{"context":{}}',
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=1) as r:
+            value = json.loads(r.read()).get("value", default)
+    except Exception:
+        value = default
+    _flag_cache[key] = (value, time.time())
+    return value
+
 
 def log(level, msg, **fields):
     print(json.dumps({"time": datetime.now(timezone.utc).isoformat(), "level": level, "msg": msg, **fields}), flush=True)
@@ -50,6 +71,9 @@ def main():
     ticks = 0
     log("INFO", "market data started", symbols=list(prices), tick_seconds=TICK)
     while running:
+        if flag("market-data-frozen", False):
+            time.sleep(TICK)
+            continue
         with conn.transaction():
             for sym in prices:
                 prices[sym] = round(prices[sym] * math.exp(random.gauss(0, 0.001)), 4)

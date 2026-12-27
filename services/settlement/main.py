@@ -55,6 +55,27 @@ def error(msg, **fields):
 
 running = True
 
+FLAGD = os.environ.get("FLAGD_URL", "http://flagd.tradeflow.svc.cluster.local:8016")
+_flag_cache = {}
+
+
+def flag(key, default):
+    """Fault flag from flagd (OFREP), cached for 5 seconds. Any error means "no fault"."""
+    import urllib.request
+    hit = _flag_cache.get(key)
+    if hit and time.time() - hit[1] < 5:
+        return hit[0]
+    value = default
+    try:
+        req = urllib.request.Request(f"{FLAGD}/ofrep/v1/evaluate/flags/{key}", data=b'{"context":{}}',
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=1) as r:
+            value = json.loads(r.read()).get("value", default)
+    except Exception:
+        value = default
+    _flag_cache[key] = (value, time.time())
+    return value
+
 
 def stop(*_):
     global running
@@ -100,6 +121,9 @@ def main():
     info("settlement consuming", topic=TOPIC)
     try:
         while running:
+            if flag("settlement-paused", False):
+                time.sleep(1)
+                continue
             msg = consumer.poll(1.0)
             if msg is None:
                 continue

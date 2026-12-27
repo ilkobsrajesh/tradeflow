@@ -34,6 +34,9 @@ echo "==> Service images"
 echo "==> Secrets"
 ./scripts/secrets.sh
 
+echo "==> Fault flags"
+./scripts/faults.sh init
+
 if [ -f gitops/bootstrap/root-app.yaml ]; then
   echo "==> Root app"
   kubectl --context "$CTX" apply -f gitops/bootstrap/root-app.yaml

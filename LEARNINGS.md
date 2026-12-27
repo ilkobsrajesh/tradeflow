@@ -20,3 +20,4 @@
 | 2026-12-27 | Risk service (Java, auto-instrumented) | 3 approved and settled, 1 rejected (1,275,000 > 1,000,000) | One trace across Go, Java and Python; zero tracing code in risk |
 | 2026-12-27 | Incident 5: new consumer replayed history | matching (new group, earliest) reprocessed 3 old orders; no damage | Added status guards: each service updates only orders in the status it expects |
 | 2026-12-27 | Replay test (idempotency) | duplicate sent to 3 topics: 0 changes, each service logged skips | Status guards hold under replay |
+| 2026-12-27 | Memory with full flow and 2 orders/s | node 7.531GiB / 13.63GiB; Mac System-wide memory free percentage: 53% |  |

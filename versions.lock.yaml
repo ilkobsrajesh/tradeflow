@@ -20,6 +20,7 @@ charts:
   opentelemetry_operator: "0.132.0"
   kube_prometheus_stack: "96.7.0"
 images:
+  flagd: "ghcr.io/open-feature/flagd:v0.20.0"
   java_runtime: "eclipse-temurin:25.0.5_8-jre"
   java_build: "maven:3.10.3-eclipse-temurin-25"
   golang_build: "golang:1.27.5-alpine"
