@@ -13,13 +13,14 @@ spec:
       enableServiceLinks: false
       containers:
         - name: risk
-          image: tradeflow/risk:0.1.1
+          image: tradeflow/risk:0.1.2
           imagePullPolicy: Never
           env:
             - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
             - { name: TOPIC_IN, value: orders.new }
             - { name: TOPIC_OUT, value: orders.checked }
             - { name: RISK_MAX_NOTIONAL, value: "1000000" }
+            - { name: EXPOSURE_WINDOW_MINUTES, value: "60" }
             - { name: PGHOST, value: postgres }
             - { name: PGDATABASE, value: tradeflow }
             - name: PGUSER

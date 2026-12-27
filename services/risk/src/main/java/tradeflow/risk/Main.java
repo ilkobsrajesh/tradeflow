@@ -37,6 +37,7 @@ public class Main {
     static final String IN = env("TOPIC_IN", "orders.new");
     static final String OUT = env("TOPIC_OUT", "orders.checked");
     static final BigDecimal LIMIT = new BigDecimal(env("RISK_MAX_NOTIONAL", "1000000"));
+    static final int WINDOW_MINUTES = Integer.parseInt(env("EXPOSURE_WINDOW_MINUTES", "60"));
     static final ObjectMapper JSON = new ObjectMapper();
     static volatile boolean running = true;
 
@@ -86,8 +87,9 @@ public class Main {
 
     static BigDecimal exposure(Connection c, String client) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT COALESCE(SUM(qty * price), 0) FROM orders WHERE client_id = ? AND status IN ('RISK_APPROVED', 'SETTLED')")) {
+                "SELECT COALESCE(SUM(qty * price), 0) FROM orders WHERE client_id = ? AND status IN ('RISK_APPROVED', 'FILLED', 'SETTLED') AND created_at > now() - make_interval(mins => ?)")) {
             ps.setString(1, client);
+            ps.setInt(2, WINDOW_MINUTES);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getBigDecimal(1);
