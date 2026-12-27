@@ -13,6 +13,12 @@ spec:
         protocols:
           grpc: { endpoint: 0.0.0.0:4317 }
           http: { endpoint: 0.0.0.0:4318 }
+    connectors:
+      spanmetrics:
+        histogram:
+          explicit:
+            buckets: [10ms, 25ms, 50ms, 100ms, 250ms, 300ms, 500ms, 1s, 2500ms, 5s, 10s]
+        metrics_flush_interval: 15s
     processors:
       memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25 }
       batch: {}
@@ -26,6 +32,6 @@ spec:
         endpoint: http://prometheus-operated.monitoring.svc:9090/api/v1/write
     service:
       pipelines:
-        traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/tempo] }
+        traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/tempo, spanmetrics] }
         logs:    { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/loki] }
-        metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [prometheusremotewrite] }
+        metrics: { receivers: [otlp, spanmetrics], processors: [memory_limiter, batch], exporters: [prometheusremotewrite] }

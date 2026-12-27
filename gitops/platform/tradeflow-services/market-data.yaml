@@ -10,7 +10,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: market-data
-          image: tradeflow/market-data:0.2.0
+          image: tradeflow/market-data:0.3.0
           imagePullPolicy: Never
           env:
             - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
@@ -23,6 +23,9 @@ spec:
               valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
             - { name: TOPIC_OUT, value: market.prices }
             - { name: MD_TICK_SECONDS, value: "1" }
+            - { name: OTEL_SERVICE_NAME, value: market-data }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-agent-collector.observability.svc.cluster.local:4318" }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { memory: 128Mi }

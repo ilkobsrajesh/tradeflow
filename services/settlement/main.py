@@ -14,6 +14,11 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import SpanKind, Status, StatusCode
+from opentelemetry import metrics
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.metrics.view import ExplicitBucketHistogramAggregation, View
 
 TOPIC = os.environ.get("TOPIC_IN", "orders.new")
 SCHEMA = """CREATE TABLE IF NOT EXISTS settlements (
@@ -25,6 +30,15 @@ provider = TracerProvider(resource=Resource.create())
 provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
 trace.set_tracer_provider(provider)
 tracer = trace.get_tracer("tradeflow/settlement")
+
+meter_provider = MeterProvider(
+    resource=Resource.create(),
+    metric_readers=[PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)],
+    views=[View(instrument_name="tradeflow.settlement.latency",
+                aggregation=ExplicitBucketHistogramAggregation([0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300]))])
+metrics.set_meter_provider(meter_provider)
+settle_latency = metrics.get_meter("tradeflow/settlement").create_histogram(
+    "tradeflow.settlement.latency", unit="s", description="Seconds from order creation to settlement")
 
 
 class JsonFormatter(logging.Formatter):
@@ -104,10 +118,12 @@ def settle(conn, order):
         time.sleep(random.uniform(0.02, 0.1))  # simulated clearing work
         amount = round(order["qty"] * order["price"], 4)
         with conn.transaction():
-            cur = conn.execute("UPDATE orders SET status = 'SETTLED', updated_at = now() WHERE id = %s AND status = 'FILLED'",
-                               (order["order_id"],))
-            if cur.rowcount == 0:
+            cur = conn.execute("UPDATE orders SET status = 'SETTLED', updated_at = now() WHERE id = %s AND status = 'FILLED' "
+                               "RETURNING EXTRACT(EPOCH FROM now() - created_at)::float8", (order["order_id"],))
+            row = cur.fetchone()
+            if row is None:
                 return None
+            settle_latency.record(row[0])
             conn.execute("INSERT INTO settlements (order_id, amount, status) VALUES (%s, %s, 'SETTLED') "
                          "ON CONFLICT (order_id) DO NOTHING", (order["order_id"], amount))
         return amount
@@ -154,6 +170,7 @@ def main():
         consumer.close()
         conn.close()
         provider.shutdown()
+        meter_provider.shutdown()
 
 
 if __name__ == "__main__":

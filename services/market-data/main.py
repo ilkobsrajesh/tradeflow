@@ -9,6 +9,20 @@ from datetime import datetime, timezone
 
 import psycopg
 from confluent_kafka import Producer
+from opentelemetry import metrics
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+from opentelemetry.metrics import Observation
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.resources import Resource
+
+last_update = {"t": 0.0}
+meter_provider = MeterProvider(resource=Resource.create(),
+                               metric_readers=[PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)])
+metrics.set_meter_provider(meter_provider)
+metrics.get_meter("tradeflow/market-data").create_observable_gauge(
+    "tradeflow.marketdata.last_update", unit="s", description="Unix time of the last successful price update",
+    callbacks=[lambda options: [Observation(last_update["t"])]])
 
 SYMBOLS = {"ACME": 25.5, "GLOBX": 102.0, "NOVA": 48.2, "ORBIT": 12.75, "ZEN": 310.0}
 TOPIC = os.environ.get("TOPIC_OUT", "market.prices")
@@ -80,12 +94,14 @@ def main():
                 conn.execute("INSERT INTO prices (symbol, price, updated_at) VALUES (%s, %s, now()) "
                              "ON CONFLICT (symbol) DO UPDATE SET price = EXCLUDED.price, updated_at = now()", (sym, prices[sym]))
                 producer.produce(TOPIC, key=sym, value=json.dumps({"symbol": sym, "price": prices[sym], "ts": time.time()}))
+        last_update["t"] = time.time()
         producer.poll(0)
         ticks += 1
         if ticks % 30 == 0:
             log("INFO", "prices published", ticks=ticks, prices=prices)
         time.sleep(TICK)
     producer.flush(5)
+    meter_provider.shutdown()
     conn.close()
 
 
