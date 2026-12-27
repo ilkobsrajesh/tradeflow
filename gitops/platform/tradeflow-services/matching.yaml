@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: matching, namespace: tradeflow, labels: { app: matching } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: matching } }
+  template:
+    metadata: { labels: { app: matching } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: matching
+          image: tradeflow/matching:0.1.0
+          imagePullPolicy: Never
+          env:
+            - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
+            - { name: PGHOST, value: postgres }
+            - { name: PGDATABASE, value: tradeflow }
+            - { name: PGSSLMODE, value: disable }
+            - name: PGUSER
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: username } }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
+            - { name: TOPIC_IN, value: orders.checked }
+            - { name: TOPIC_OUT, value: trades.executed }
+            - { name: MAX_PRICE_AGE_SECONDS, value: "10" }
+            - { name: SPREAD, value: "0.0005" }
+            - { name: OTEL_SERVICE_NAME, value: matching }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-agent-collector.observability.svc.cluster.local:4318" }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 128Mi }

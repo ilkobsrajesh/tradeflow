@@ -14,7 +14,7 @@ spec:
           imagePullPolicy: Never
           env:
             - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
-            - { name: TOPIC_IN, value: orders.checked }
+            - { name: TOPIC_IN, value: trades.executed }
             - { name: PGHOST, value: postgres }
             - { name: PGDATABASE, value: tradeflow }
             - { name: PGSSLMODE, value: disable }
