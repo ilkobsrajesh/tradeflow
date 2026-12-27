@@ -35,7 +35,7 @@ meter_provider = MeterProvider(
     resource=Resource.create(),
     metric_readers=[PeriodicExportingMetricReader(OTLPMetricExporter(), export_interval_millis=15000)],
     views=[View(instrument_name="tradeflow.settlement.latency",
-                aggregation=ExplicitBucketHistogramAggregation([0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300]))])
+                aggregation=ExplicitBucketHistogramAggregation([0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300]))])
 metrics.set_meter_provider(meter_provider)
 settle_latency = metrics.get_meter("tradeflow/settlement").create_histogram(
     "tradeflow.settlement.latency", unit="s", description="Seconds from order creation to settlement")
