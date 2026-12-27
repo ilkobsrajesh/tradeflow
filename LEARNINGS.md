@@ -22,5 +22,5 @@
 | 2026-12-27 | Replay test (idempotency) | duplicate sent to 3 topics: 0 changes, each service logged skips | Status guards hold under replay |
 | 2026-12-27 | Memory with full flow and 2 orders/s | node 7.531GiB / 13.63GiB; Mac System-wide memory free percentage: 53% |  |
 | 2026-12-27 | SLIs measured (2 orders/s) | API 2.04 req/s, 0 errors, 100% under 300 ms, p99 20-25 ms; settlement p99 <0.25 s; market data age 0-16 s (15 s export) | Error SLI uses good/total; freshness alert threshold must exceed export interval |
-| 2026-12-27 | Tempo down 3 min (functional check) | traces from the outage window delivered afterwards: see check output | Persistent queue on gateway |
+| 2026-12-27 | Tempo down 3 min (functional check) | INCIDENT 6: only 1 of ~35 outage-window traces delivered; 421 spans dropped after 145 retries; cause: gateway had no persistent queue or retry config; default retry window exhausted ('no more retries left'). Fix: persistent queue with 1h retry window. Also a few remote-write samples rejected (HTTP 400) during rollout | Persistent queue on gateway |
 | 2026-12-27 | Tail sampling (errors, >500 ms, 10% of rest) | Tempo ingest 26.0 -> 3.0 spans/s | Span metrics still from 100% of spans |
