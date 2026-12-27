@@ -19,3 +19,10 @@ if ! kubectl --context "$CTX" -n tradeflow get secret postgres-auth >/dev/null 2
     --from-literal=username=tradeflow --from-file=password=/dev/stdin >/dev/null
   unset pw; echo "Created secret tradeflow/postgres-auth"
 fi
+
+if ! kubectl --context "$CTX" -n monitoring get secret alertmanager-ntfy >/dev/null 2>&1; then
+  topic="tradeflow-$(openssl rand -hex 12)"
+  printf 'https://ntfy.sh/%s?template=alertmanager' "$topic" | kubectl --context "$CTX" -n monitoring create secret generic alertmanager-ntfy \
+    --from-file=url=/dev/stdin >/dev/null
+  unset topic; echo "Created secret monitoring/alertmanager-ntfy"
+fi
