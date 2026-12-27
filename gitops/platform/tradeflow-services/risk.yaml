@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: risk, namespace: tradeflow, labels: { app: risk } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: risk } }
+  template:
+    metadata:
+      labels: { app: risk }
+      annotations:
+        instrumentation.opentelemetry.io/inject-java: "true"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: risk
+          image: tradeflow/risk:0.1.0
+          imagePullPolicy: Never
+          env:
+            - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
+            - { name: TOPIC_IN, value: orders.new }
+            - { name: TOPIC_OUT, value: orders.checked }
+            - { name: RISK_MAX_NOTIONAL, value: "1000000" }
+            - { name: PGHOST, value: postgres }
+            - { name: PGDATABASE, value: tradeflow }
+            - name: PGUSER
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: username } }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
+            - { name: JDK_JAVA_OPTIONS, value: "-XX:MaxRAMPercentage=60" }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }

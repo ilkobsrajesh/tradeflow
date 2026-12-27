@@ -1,0 +1,15 @@
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: tradeflow-auto
+  namespace: tradeflow
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  exporter:
+    endpoint: http://otel-agent-collector.observability.svc.cluster.local:4318
+  propagators: [tracecontext, baggage]
+  sampler:
+    type: parentbased_always_on
+  env:
+    - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }

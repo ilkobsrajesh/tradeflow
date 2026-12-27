@@ -15,7 +15,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import SpanKind, Status, StatusCode
 
-TOPIC = "orders.new"
+TOPIC = os.environ.get("TOPIC_IN", "orders.new")
 SCHEMA = """CREATE TABLE IF NOT EXISTS settlements (
   order_id uuid PRIMARY KEY, amount numeric(18,4) NOT NULL, status text NOT NULL,
   settled_at timestamptz NOT NULL DEFAULT now())"""
