@@ -21,3 +21,4 @@
 | 2026-12-27 | Incident 5: new consumer replayed history | matching (new group, earliest) reprocessed 3 old orders; no damage | Added status guards: each service updates only orders in the status it expects |
 | 2026-12-27 | Replay test (idempotency) | duplicate sent to 3 topics: 0 changes, each service logged skips | Status guards hold under replay |
 | 2026-12-27 | Memory with full flow and 2 orders/s | node 7.531GiB / 13.63GiB; Mac System-wide memory free percentage: 53% |  |
+| 2026-12-27 | SLIs measured (2 orders/s) | API 2.04 req/s, 0 errors, 100% under 300 ms, p99 20-25 ms; settlement p99 <0.25 s; market data age 0-16 s (15 s export) | Error SLI uses good/total; freshness alert threshold must exceed export interval |

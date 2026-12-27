@@ -41,6 +41,20 @@ settle_latency = metrics.get_meter("tradeflow/settlement").create_histogram(
     "tradeflow.settlement.latency", unit="s", description="Seconds from order creation to settlement")
 
 
+def _overdue(options):
+    """Filled orders not settled within 5 seconds. Queried at each export, even while consumption is paused."""
+    try:
+        with psycopg.connect("", autocommit=True, connect_timeout=3) as c:
+            n = c.execute("SELECT count(*) FROM orders WHERE status = 'FILLED' AND updated_at < now() - interval '5 seconds'").fetchone()[0]
+        return [metrics.Observation(n)]
+    except Exception:
+        return []
+
+
+metrics.get_meter("tradeflow/settlement").create_observable_gauge(
+    "tradeflow.settlement.overdue", callbacks=[_overdue], description="Filled orders not settled within 5 seconds")
+
+
 class JsonFormatter(logging.Formatter):
     def format(self, record):
         entry = {"time": self.formatTime(record), "level": record.levelname, "msg": record.getMessage()}

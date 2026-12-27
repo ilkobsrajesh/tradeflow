@@ -1,0 +1,116 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tradeflow-slos
+  namespace: monitoring
+spec:
+  groups:
+    - name: tradeflow-sli
+      interval: 30s
+      rules:
+        - record: tradeflow:orderapi_availability:error_ratio_rate5m
+          expr: 1 - (sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders",status_code!="STATUS_CODE_ERROR"}[5m])) / sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders"}[5m])))
+        - record: tradeflow:orderapi_latency:slow_ratio_rate5m
+          expr: 1 - (sum(rate(traces_span_metrics_duration_milliseconds_bucket{service_name="order-api",span_name="POST /orders",le="300"}[5m])) / sum(rate(traces_span_metrics_duration_milliseconds_count{service_name="order-api",span_name="POST /orders"}[5m])))
+        - record: tradeflow:settlement_timeliness:late_ratio_rate5m
+          expr: 1 - (sum(rate(tradeflow_settlement_latency_seconds_bucket{le="5"}[5m])) / sum(rate(tradeflow_settlement_latency_seconds_count[5m])))
+        - record: tradeflow:orderapi_availability:error_ratio_rate30m
+          expr: 1 - (sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders",status_code!="STATUS_CODE_ERROR"}[30m])) / sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders"}[30m])))
+        - record: tradeflow:orderapi_latency:slow_ratio_rate30m
+          expr: 1 - (sum(rate(traces_span_metrics_duration_milliseconds_bucket{service_name="order-api",span_name="POST /orders",le="300"}[30m])) / sum(rate(traces_span_metrics_duration_milliseconds_count{service_name="order-api",span_name="POST /orders"}[30m])))
+        - record: tradeflow:settlement_timeliness:late_ratio_rate30m
+          expr: 1 - (sum(rate(tradeflow_settlement_latency_seconds_bucket{le="5"}[30m])) / sum(rate(tradeflow_settlement_latency_seconds_count[30m])))
+        - record: tradeflow:orderapi_availability:error_ratio_rate1h
+          expr: 1 - (sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders",status_code!="STATUS_CODE_ERROR"}[1h])) / sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders"}[1h])))
+        - record: tradeflow:orderapi_latency:slow_ratio_rate1h
+          expr: 1 - (sum(rate(traces_span_metrics_duration_milliseconds_bucket{service_name="order-api",span_name="POST /orders",le="300"}[1h])) / sum(rate(traces_span_metrics_duration_milliseconds_count{service_name="order-api",span_name="POST /orders"}[1h])))
+        - record: tradeflow:settlement_timeliness:late_ratio_rate1h
+          expr: 1 - (sum(rate(tradeflow_settlement_latency_seconds_bucket{le="5"}[1h])) / sum(rate(tradeflow_settlement_latency_seconds_count[1h])))
+        - record: tradeflow:orderapi_availability:error_ratio_rate6h
+          expr: 1 - (sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders",status_code!="STATUS_CODE_ERROR"}[6h])) / sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders"}[6h])))
+        - record: tradeflow:orderapi_latency:slow_ratio_rate6h
+          expr: 1 - (sum(rate(traces_span_metrics_duration_milliseconds_bucket{service_name="order-api",span_name="POST /orders",le="300"}[6h])) / sum(rate(traces_span_metrics_duration_milliseconds_count{service_name="order-api",span_name="POST /orders"}[6h])))
+        - record: tradeflow:settlement_timeliness:late_ratio_rate6h
+          expr: 1 - (sum(rate(tradeflow_settlement_latency_seconds_bucket{le="5"}[6h])) / sum(rate(tradeflow_settlement_latency_seconds_count[6h])))
+    - name: tradeflow-slo-alerts
+      rules:
+        - alert: OrderAPIAvailabilityFastBurn
+          expr: tradeflow:orderapi_availability:error_ratio_rate1h > (14.4 * 0.005) and tradeflow:orderapi_availability:error_ratio_rate5m > (14.4 * 0.005)
+          for: 2m
+          labels: { severity: critical, service: order-api }
+          annotations:
+            summary: "OrderAPIAvailability error budget burning fast (over 14.4x)"
+            description: "Bad ratio 1h {{ $value | humanizePercentage }}; at this rate a 30-day budget lasts about 2 days."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/availability-burn.md"
+        - alert: OrderAPIAvailabilitySlowBurn
+          expr: tradeflow:orderapi_availability:error_ratio_rate6h > (6 * 0.005) and tradeflow:orderapi_availability:error_ratio_rate30m > (6 * 0.005)
+          for: 15m
+          labels: { severity: warning, service: order-api }
+          annotations:
+            summary: "OrderAPIAvailability error budget burning steadily (over 6x)"
+            description: "Bad ratio 6h {{ $value | humanizePercentage }}."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/availability-burn.md"
+        - alert: OrderAPILatencyFastBurn
+          expr: tradeflow:orderapi_latency:slow_ratio_rate1h > (14.4 * 0.01) and tradeflow:orderapi_latency:slow_ratio_rate5m > (14.4 * 0.01)
+          for: 2m
+          labels: { severity: critical, service: order-api }
+          annotations:
+            summary: "OrderAPILatency error budget burning fast (over 14.4x)"
+            description: "Bad ratio 1h {{ $value | humanizePercentage }}; at this rate a 30-day budget lasts about 2 days."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/latency-burn.md"
+        - alert: OrderAPILatencySlowBurn
+          expr: tradeflow:orderapi_latency:slow_ratio_rate6h > (6 * 0.01) and tradeflow:orderapi_latency:slow_ratio_rate30m > (6 * 0.01)
+          for: 15m
+          labels: { severity: warning, service: order-api }
+          annotations:
+            summary: "OrderAPILatency error budget burning steadily (over 6x)"
+            description: "Bad ratio 6h {{ $value | humanizePercentage }}."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/latency-burn.md"
+        - alert: SettlementTimelinessFastBurn
+          expr: tradeflow:settlement_timeliness:late_ratio_rate1h > (14.4 * 0.01) and tradeflow:settlement_timeliness:late_ratio_rate5m > (14.4 * 0.01)
+          for: 2m
+          labels: { severity: critical, service: settlement }
+          annotations:
+            summary: "SettlementTimeliness error budget burning fast (over 14.4x)"
+            description: "Bad ratio 1h {{ $value | humanizePercentage }}; at this rate a 30-day budget lasts about 2 days."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/settlement-burn.md"
+        - alert: SettlementTimelinessSlowBurn
+          expr: tradeflow:settlement_timeliness:late_ratio_rate6h > (6 * 0.01) and tradeflow:settlement_timeliness:late_ratio_rate30m > (6 * 0.01)
+          for: 15m
+          labels: { severity: warning, service: settlement }
+          annotations:
+            summary: "SettlementTimeliness error budget burning steadily (over 6x)"
+            description: "Bad ratio 6h {{ $value | humanizePercentage }}."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/settlement-burn.md"
+        - alert: SettlementOverdue
+          expr: max(tradeflow_settlement_overdue) > 10
+          for: 2m
+          labels: { severity: critical, service: settlement }
+          annotations:
+            summary: "Filled orders are not being settled"
+            description: "{{ $value }} filled orders have waited more than 5 seconds."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/settlement-overdue.md"
+        - alert: MarketDataStale
+          expr: time() - max(tradeflow_marketdata_last_update_seconds) > 30
+          for: 1m
+          labels: { severity: critical, service: market-data }
+          annotations:
+            summary: "Market prices have stopped updating"
+            description: "Last price update was {{ $value | humanizeDuration }} ago; matching will reject orders."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/market-data-stale.md"
+        - alert: OrderAPINoTraffic
+          expr: (sum(rate(traces_span_metrics_calls_total{service_name="order-api",span_name="POST /orders"}[5m])) or vector(0)) == 0
+          for: 5m
+          labels: { severity: warning, service: order-api }
+          annotations:
+            summary: "No orders received for 5 minutes"
+            description: "Either trader-sim is stopped or order-api is unreachable."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/no-traffic.md"
+        - alert: TradeFlowMetricMissing
+          expr: absent(tradeflow_settlement_overdue) or absent(tradeflow_marketdata_last_update_seconds)
+          for: 5m
+          labels: { severity: warning, service: tradeflow }
+          annotations:
+            summary: "A TradeFlow service stopped reporting metrics"
+            description: "settlement or market-data metrics are missing; their alerts cannot fire."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/metric-missing.md"
