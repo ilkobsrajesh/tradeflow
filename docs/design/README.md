@@ -10,5 +10,5 @@ One note per component: diagram, decisions (chosen vs alternative, trade-off), f
 | 04 | [Kafka](04-kafka.md) |
 | 05 | [Tracing across services and Kafka](05-tracing.md) |
 | 06 | [SLO design and burn rates](06-slos.md) |
-| 07 | GitOps |
+| 07 | [GitOps](07-gitops.md) |
 | 08 | Batch jobs (margin) |
