@@ -19,6 +19,8 @@ if kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
 else
   kind create cluster --config clusters/kind/kind-config.yaml
 fi
+# The API server can answer "Forbidden" while it is still starting, and kubectl wait does not retry that.
+for i in $(seq 1 60); do kubectl --context "$CTX" get --raw=/readyz --request-timeout=5s >/dev/null 2>&1 && break; sleep 2; done
 kubectl --context "$CTX" wait --for=condition=Ready node --all --timeout=180s
 
 echo "==> Argo CD ${ARGOCD_VERSION}"
