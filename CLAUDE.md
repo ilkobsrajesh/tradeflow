@@ -29,9 +29,9 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 - Label work Designed, Built or Measured. Numbers go in LEARNINGS.md.
 
 ## Current status
-- Month 1. Done: platform (Argo CD, Prometheus/Grafana, OTel, Tempo, Loki, Kafka, Postgres) and the full order flow: order-api, risk, matching, settlement, market-data, trader-sim, flagd faults.
-- Built: SLIs, SLO burn-rate alerts to ntfy, idempotent consumers, gateway persistent queues and tail sampling. All 11 apps Synced/Healthy.
-- Next: retest the Tempo outage after the incident 6 fix, consumer scaling experiment (risk 1 to 4 pods), Milestone 1 demo; then Margin job (month 2).
+- Month 1 built: platform, full order flow, SLOs with ntfy alerts, gateway resilience (Tempo outage retest passed, incident 6 closed), Milestone 1 write-up.
+- Month 2 started: margin-eod CronJob with missed/failed alerts; Ollama qwen3:8b baseline measured (40.2 tokens/s). All 11 apps Synced/Healthy.
+- Next: margin-eod missed its first 18:00 run on 2026-12-28 (Mac asleep, 1 h start deadline); Docker 14 -> 12 GB and re-measure memory with the model loaded; consumer scaling experiment (risk 1 to 4 pods); then LiteLLM gateway and assistant v1.
 
 ## "Stop for the day"
 1. Update Current status (3 lines at most) and the node states in docs/PROGRESS.md.

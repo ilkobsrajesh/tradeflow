@@ -32,9 +32,9 @@ flowchart LR
   classDef doing fill:#f9a825,color:#000
   classDef next fill:#9e9e9e,color:#fff
   classDef blocked fill:#c62828,color:#fff
-  class A,B,C,D,E,F,G,H,I,J done
-  class K doing
-  class L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,L0 next
+  class A,B,C,D,E,F,G,H,I,J,L0 done
+  class K,L doing
+  class M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
 ```
 
 | Item | State | Evidence |
@@ -48,4 +48,6 @@ flowchart LR
 | Kafka and Postgres | Built | Kafka KRaft single broker |
 | Order API and Settlement | Built | first end-to-end trace across Kafka |
 | Risk, Matching, market data | Built | one trace across Go, Java and Python; replay test: 0 changes; trader-sim at 2 orders/s; 3 flagd faults |
-| SLOs, alerts, resilience | Doing | SLO rules and ntfy routing built; tail sampling 26.0 -> 3.0 spans/s (Measured); to do: Tempo outage retest, scaling experiment |
+| SLOs, alerts, resilience | Doing | SLO rules and ntfy routing built; tail sampling 26.0 -> 3.0 spans/s (Measured); 3-min Tempo outage: 0 spans failed (Measured); to do: scaling experiment |
+| Margin end-of-day job | Built | 44 clients, 6 margin calls, 0.66 s; rerun identical; failure alert reached phone (Measured); manual runs only, first scheduled run missed 2026-12-28 |
+| Gateway and assistant v1 | Doing | Ollama qwen3:8b baseline 40.2 tokens/s (Measured); LiteLLM and assistant to do |
