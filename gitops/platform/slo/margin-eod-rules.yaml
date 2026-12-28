@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: margin-eod
+  namespace: monitoring
+spec:
+  groups:
+    - name: margin-eod
+      rules:
+        - alert: MarginJobMissed
+          expr: (time() - max(max_over_time(tradeflow_margin_last_success_timestamp_seconds[26h]))) > 26 * 3600 or absent_over_time(tradeflow_margin_last_success_timestamp_seconds[26h])
+          for: 10m
+          labels: { severity: critical, service: margin }
+          annotations:
+            summary: "Margin end-of-day job has not succeeded in over 26 hours"
+            description: "No successful margin-eod run in 26h. Margin calls may be missing."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/margin-eod.md"
+        - alert: MarginJobFailed
+          expr: max by (job_name) (kube_job_failed{namespace="tradeflow", job_name=~"margin-.*", condition="true"}) == 1
+          for: 1m
+          labels: { severity: critical, service: margin }
+          annotations:
+            summary: "Margin job {{ $labels.job_name }} failed"
+            description: "Kubernetes marked the job Failed after all retries. Check its logs."
+            runbook_url: "https://github.com/ilkobsrajesh/tradeflow/blob/main/docs/runbooks/margin-eod.md"

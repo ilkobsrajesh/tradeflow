@@ -45,7 +45,7 @@ alertmanager:
         - receiver: "null"
           matchers: ['alertname = "Watchdog"']
         - receiver: ntfy
-          matchers: ['service =~ "order-api|settlement|market-data|tradeflow"']
+          matchers: ['service =~ "order-api|risk|matching|settlement|market-data|margin|tradeflow"']
         - receiver: ntfy
           matchers: ['severity = "critical"']
     receivers:

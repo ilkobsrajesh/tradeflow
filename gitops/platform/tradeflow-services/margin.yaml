@@ -2,7 +2,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata: { name: margin-eod, namespace: tradeflow, labels: { app: margin } }
 spec:
-  schedule: "0 18 * * 1-5"
+  schedule: "0 18 * * *"
   timeZone: Asia/Kolkata
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
