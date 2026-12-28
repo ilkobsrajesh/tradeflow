@@ -6,7 +6,7 @@ One note per component: diagram, decisions (chosen vs alternative, trade-off), f
 |---|---|
 | 01 | [Alerting pipeline](01-alerting.md) |
 | 02 | [Metrics collection: pull and push](02-metrics.md) |
-| 03 | OTel pipeline (next) |
+| 03 | [OTel pipeline](03-otel-pipeline.md) |
 | 04 | Kafka |
 | 05 | Tracing across services and Kafka |
 | 06 | SLO design and burn rates |
