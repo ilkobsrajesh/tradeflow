@@ -27,3 +27,4 @@
 | 2026-12-28 | Incident 6 closed: retest after fix | 3-min Tempo outage: 0 spans failed; queue peaked at 28 batches, drained to 0; outage-window traces 31 vs baseline 34 (91%) | Lesson: count only after queue_size is back to 0 (an early count showed 11) |
 | 2026-12-28 | Margin job: first run | 44 clients, 6 margin calls, shortfall 33,207.14, 0.66 s; rerun same day gave identical results (md5 match); Kafka 12 messages / 6 distinct call_ids after 2 runs | Rerun safety via fixed cutoff, first price snapshot, upsert |
 | 2026-12-28 | Margin job: failure alert test | Job with bad PGHOST failed after 3 attempts; MarginJobFailed fired and reached the phone via ntfy | Pushed metrics vanish ~5 min after a job exits: alerts use max(max_over_time(...[26h])) |
+| 2026-12-28 | Ollama qwen3:8b on Mac (Metal) | 40.2 tokens/s; first load 6.4 s; 4.8 GB, 100% GPU; context 4096; system memory free 52% -> 25% while loaded | Unloads after 5 min idle (keep_alive), memory returns |
