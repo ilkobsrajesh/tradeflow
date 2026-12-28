@@ -43,4 +43,7 @@ if [ -f gitops/bootstrap/root-app.yaml ]; then
   echo "==> Root app"
   kubectl --context "$CTX" apply -f gitops/bootstrap/root-app.yaml
 fi
+pkill -f scripts/ui.sh 2>/dev/null || true
+nohup bash "$(cd "$(dirname "$0")" && pwd)/ui.sh" > /tmp/tradeflow-ui.log 2>&1 &
+echo "UIs: Argo CD https://localhost:8080 | Grafana http://localhost:3000 | Prometheus http://localhost:9090 | Alertmanager http://localhost:9093"
 echo "==> Ready in ${SECONDS}s"

@@ -3,6 +3,7 @@
 # 2 = delete the cluster (rebuild with up.sh)
 # 3 = also wipe ALL Docker images and volumes on this Mac
 set -uo pipefail
+pkill -f scripts/ui.sh 2>/dev/null || true
 LEVEL="${1:-}"
 CLUSTER=tradeflow
 confirm() { read -r -p "$1 Type yes to continue: " a; [ "$a" = "yes" ] || { echo "Cancelled"; exit 1; }; }
