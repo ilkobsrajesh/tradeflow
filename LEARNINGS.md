@@ -28,3 +28,4 @@
 | 2026-12-28 | Margin job: first run | 44 clients, 6 margin calls, shortfall 33,207.14, 0.66 s; rerun same day gave identical results (md5 match); Kafka 12 messages / 6 distinct call_ids after 2 runs | Rerun safety via fixed cutoff, first price snapshot, upsert |
 | 2026-12-28 | Margin job: failure alert test | Job with bad PGHOST failed after 3 attempts; MarginJobFailed fired and reached the phone via ntfy | Pushed metrics vanish ~5 min after a job exits: alerts use max(max_over_time(...[26h])) |
 | 2026-12-28 | Ollama qwen3:8b on Mac (Metal) | 40.2 tokens/s; first load 6.4 s; 4.8 GB, 100% GPU; context 4096; system memory free 52% -> 25% while loaded | Unloads after 5 min idle (keep_alive), memory returns |
+| 2026-12-28 | Capacity: Mac memory with qwen3:8b loaded | Pressure level 2 (warning); 13,308 pages (~208 MB) swapped out in 60 s; swap 2.07 GB of 3 GB; Docker limit 14 GB, cluster uses 7.9 GiB | Fix planned: Docker 14 -> 12 GB, then re-measure |
