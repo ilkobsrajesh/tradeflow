@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: margin-eod, namespace: tradeflow, labels: { app: margin } }
+spec:
+  schedule: "0 18 * * 1-5"
+  timeZone: Asia/Kolkata
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata: { labels: { app: margin } }
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          containers:
+            - name: margin
+              image: tradeflow/margin:0.1.0
+              imagePullPolicy: Never
+              env:
+                - { name: KAFKA_BROKERS, value: "kafka.tradeflow.svc.cluster.local:9092" }
+                - { name: TOPIC_OUT, value: margin.calls }
+                - { name: PGHOST, value: postgres }
+                - { name: PGDATABASE, value: tradeflow }
+                - { name: PGSSLMODE, value: disable }
+                - name: PGUSER
+                  valueFrom: { secretKeyRef: { name: postgres-auth, key: username } }
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: postgres-auth, key: password } }
+                - { name: OTEL_SERVICE_NAME, value: margin }
+                - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-agent-collector.observability.svc.cluster.local:4318" }
+                - { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=tradeflow,deployment.environment=lab" }
+              resources:
+                requests: { cpu: 50m, memory: 96Mi }
+                limits: { memory: 256Mi }
