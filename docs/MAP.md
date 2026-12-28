@@ -1,0 +1,74 @@
+# TradeFlow map: what runs where, and which file controls it
+
+Update this file whenever a component is added or moved.
+
+```mermaid
+flowchart TD
+  git[Git repo: gitops/] --> argo[Argo CD]
+  operator[OTel operator: builds collector pods, injects Java agent]
+
+  subgraph tf[namespace tradeflow]
+    sim[trader-sim] --> api[order-api]
+    api --> risk --> match[matching] --> settle[settlement]
+    md[market-data]
+    data[(Kafka, Postgres)]
+  end
+
+  subgraph obs[namespace observability]
+    agent[OTel agent: agent.yaml] --> gw[OTel gateway: gateway.yaml]
+    gw --> tempo[Tempo: traces]
+    gw --> loki[Loki: logs]
+  end
+
+  subgraph mon[namespace monitoring]
+    prom[Prometheus + SLO rules] --> am[Alertmanager] --> phone[ntfy: phone]
+    graf[Grafana]
+  end
+
+  argo --> tf
+  argo --> obs
+  argo --> mon
+  tf -- "traces, metrics (OTLP :4318); logs read from files" --> agent
+  gw -- metrics --> prom
+  operator -.-> agent
+  operator -.-> gw
+  operator -.-> risk
+  graf -.-> tempo
+  graf -.-> loki
+  graf -.-> prom
+```
+
+Path of one order's trace: service -> agent -> gateway -> Tempo. Logs take the same path, except the agent reads them from container log files.
+Each order passes through the services over Kafka; each service records status in Postgres.
+
+## Where to make a change
+
+Paths are under `gitops/platform/` unless shown otherwise. After a change: commit, push, and Argo CD applies it.
+
+| Change | File |
+|---|---|
+| Service version, env vars, replicas, limits | `tradeflow-services/<svc>.yaml` |
+| Service code | `services/<svc>/`, then `scripts/build.sh` |
+| Java auto-tracing | `tradeflow-services/instrumentation.yaml`, plus the annotation in `risk.yaml` |
+| Kafka, Postgres | `tradeflow-data/kafka.yaml`, `tradeflow-data/postgres.yaml` |
+| Log collection, pod labels on telemetry | `otel-collectors/agent.yaml` |
+| Queue, retry, sampling, span metrics | `otel-collectors/gateway.yaml` |
+| Tempo, Loki settings | `tempo/`, `loki/` |
+| Prometheus, Alertmanager routing, Grafana | `monitoring/values.yaml` |
+| SLOs and alert rules | `slo/tradeflow-slos.yaml` |
+| Which apps exist, chart versions | `gitops/apps/<app>.yaml`, `versions.lock.yaml` |
+| Secrets (never in Git) | `scripts/secrets.sh` |
+| Fault switches | `scripts/faults.sh` |
+| Start, stop, UIs | `scripts/up.sh`, `scripts/reset.sh`, `scripts/ui.sh` |
+
+## Check what is actually running (not what the file says)
+
+| Question | Command |
+|---|---|
+| Is every app synced and healthy? | `kubectl get applications -n argocd` |
+| What config is the gateway really running? | `kubectl -n observability get opentelemetrycollector otel-gateway -o yaml` |
+| What env does a service really have? | `kubectl -n tradeflow get deploy <svc> -o yaml` |
+| Is data waiting or being lost? | port-forward the gateway on 8888, then read `otelcol_exporter_queue_size` and `otelcol_exporter_send_failed_spans` |
+| Is Kafka keeping up? | `kafka-consumer-groups.sh --describe --all-groups` (the LAG column) |
+
+UIs (started by `up.sh`): Argo CD https://localhost:8080, Grafana http://localhost:3000, Prometheus http://localhost:9090, Alertmanager http://localhost:9093.

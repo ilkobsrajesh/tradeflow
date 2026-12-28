@@ -42,3 +42,6 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 1. Run scripts/up.sh.
 2. Check pods and Argo CD sync; report only problems.
 3. Tell me where we left off in 3 lines.
+
+## Map
+- docs/MAP.md shows what runs where and which file controls it. Update it whenever a component is added or moved.
