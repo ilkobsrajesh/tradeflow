@@ -9,6 +9,6 @@ One note per component: diagram, decisions (chosen vs alternative, trade-off), f
 | 03 | [OTel pipeline](03-otel-pipeline.md) |
 | 04 | [Kafka](04-kafka.md) |
 | 05 | [Tracing across services and Kafka](05-tracing.md) |
-| 06 | SLO design and burn rates |
+| 06 | [SLO design and burn rates](06-slos.md) |
 | 07 | GitOps |
 | 08 | Batch jobs (margin) |
