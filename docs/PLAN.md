@@ -45,28 +45,46 @@ Each phase's components get their own Argo CD app. Scale idle parts to zero. Rai
 
 ---
 
-## Harness workstream (added 2026-12-29)
+## Harness workstream (added 2026-12-29, pattern-first)
 
-Goal: cover every aspect of harness engineering (the tools, context, constraints, feedback loops and runtime around the model), each with a measured proof recorded in LEARNINGS.md.
+Goal: understand the structure of every harness area well enough to implement it with any tool. Tools are interchangeable implementations of patterns; standardise at the interfaces (OpenAI-compatible API for models, OpenTelemetry for telemetry, MCP for tools, SQL for state).
 
-| # | Harness area | What we build | Proof (measured) | When |
-|---|---|---|---|---|
-| 1 | Model access | LiteLLM: aliases (`assistant`, `ops`, `local`, later `gpu`), fallback, per-app virtual keys and budgets | Fallback rate; cost and latency per alias | Month 2; `gpu` alias in month 3 |
-| 2 | Instructions | System prompts versioned in Git, linked to Langfuse prompt versions, reviewed like code | Every answer traceable to a prompt version | Month 2 |
-| 3 | Context engineering | Hybrid RAG with reranking and citations; token budget per prompt section; summarise long runs | Answer quality vs context size; tokens per answer | Months 2-3 |
-| 4 | Memory | Short-term run state; long-term memory from postmortems | Repeat incidents resolved faster | Month 3 |
-| 5 | Tools | MCP tools with a contract: schema, bounded output, actionable errors, safe to retry | Tool-selection accuracy; tool error rate | Month 3 |
-| 6 | Loop control | Max steps, time and token budget per run, stuck-loop detection | 0 runaway runs in tests; cost per task | Month 3 |
-| 7 | Durability | Temporal workflows: resume after crash, wait for a human | Worker killed mid-run resumes | Month 3 |
-| 8 | Permissions and sandbox | Read-only service account by default, dry-run first, namespace limit, action allowlist | Out-of-scope attempts blocked and logged | Month 3 |
-| 9 | Guardrails | Input checks (personal data, injection), output checks (schema, policy), tool output treated as untrusted | Injection suite: target 0 of 20 attacks succeed | Months 3-4 |
-| 10 | Human approval | Approve/deny via ntfy, audit trail, explain before acting | Every action has an approver ID | Month 3 |
-| 11 | Agent observability | OTel GenAI spans + Langfuse: steps, tool calls, tokens, cost | One trace per agent run, joined to the app trace | Month 2 onwards |
-| 12 | Agent SLOs | Task success rate, time to resolution, cost per task, with burn alerts | SLOs and alerts live | Month 3 |
-| 13 | Evaluation | Fixed task suite from flagd faults; rubric-based judge plus human spot checks; runs on every prompt/tool/model change; compare with K8sGPT and HolmesGPT | Pass rate per release; regressions caught | Months 3-4 |
-| 14 | Harness chaos | Model 429s, tool timeouts, gateway down, poisoned runbook | Fails safe, no unsafe action | Month 4 (W18, with the chaos session) |
-| 15 | Release and rollback | Prompts, tools and model pins versioned and released together; canary; one-step rollback | Bad prompt rolled back in under 5 min | Month 4 |
-| 16 | Coding-agent harness | Document the Claude Code setup (CLAUDE.md, token rules, permissions) as a design note | Design note in docs/design/ | Any time |
+### Approach
+
+| Kind | Examples | Approach | Why |
+|---|---|---|---|
+| Infrastructure | LiteLLM, Temporal, Qdrant, OTel/Prometheus/Tempo, Kafka, Postgres | Use the real tool; learn its pattern, contract and failure modes in a design note | Hard to build correctly and the same everywhere |
+| Agent logic | Agent loop, context assembly, tools, guardrail checks, eval runner | Build by hand first (about 100-200 lines each) | This is where understanding lives; frameworks become someone else's version of known code |
+| Swap tests | Hand loop vs LangGraph; hand eval runner vs promptfoo; Qdrant vs pgvector | Same eval suite against both implementations | Proves the interfaces hold: same results, changed in N lines |
+
+### Areas
+
+| # | Area | Pattern | Contract (in -> out; what fails) | Implementation | Approach | Proof (measured) | When |
+|---|---|---|---|---|---|---|---|
+| 1 | Model access | Gateway: routing, fallback, quotas | Alias in -> response or 429; provider timeouts and limits | LiteLLM; Ollama (Mac), Gemini, Groq; vLLM in GPU burst | Use | Fallback rate; cost and latency per alias | Month 2; gpu alias month 3 |
+| 2 | Instructions | Config as code | Prompt version in -> traceable answer; silent prompt drift | Git + PR review; prompt version in trace metadata | Build | Every answer traceable to a prompt version | Month 2 |
+| 3 | Context | Retrieve, rank, assemble within a token budget | Question -> ranked passages with sources; noise, misses, overflow | Hand-written assembly over Qdrant + TEI | Build (store: Use) | Answer quality vs context size; tokens per answer | Months 2-3 |
+| 4 | Memory | Short-term state + long-term store | Run state, past incidents -> relevant recall; stale or wrong memory | Workflow state; postmortems collection in Qdrant | Build | Repeat incidents resolved faster | Month 3 |
+| 5 | Tools | Typed function contract | Schema + arguments -> bounded result or actionable error; slow or unsafe calls | MCP protocol with hand-written tools (Prometheus, Loki, Tempo, Kubernetes) | Use protocol, build tools | Tool-selection accuracy; tool error rate | Month 3 |
+| 6 | Loop control | State machine with budgets | State -> next action or final answer; loops, stalls | Hand-written loop: max steps, time and token budget, stuck detection | Build; swap test vs LangGraph | 0 runaway runs; cost per task | Month 3 |
+| 7 | Durability | Event log + deterministic replay | Steps -> resumable history; crashes, repeated steps | Temporal | Use | Worker killed mid-run resumes | Month 3 |
+| 8 | Permissions and sandbox | Least privilege + dry-run | Requested action -> allow, deny or needs approval; scope creep | Kubernetes RBAC + ServiceAccount, server-side dry-run, NetworkPolicy | Use | Out-of-scope attempts blocked and logged | Month 3 |
+| 9 | Guardrails | Validate at the trust boundary | Untrusted text -> cleaned or blocked; injection, data leaks | Hand-written checks; tool output treated as data | Build | Injection suite: 0 of 20 attacks succeed | Months 3-4 |
+| 10 | Human approval | Pause + signal | Pending action -> approve or deny with who and when; timeouts | ntfy + Temporal signal; Postgres audit table | Use + build | Every action has an approver ID | Month 3 |
+| 11 | Agent observability | Spans, metrics, events per step | Each step -> telemetry; gaps when context is not propagated | OpenTelemetry GenAI conventions -> Tempo, Prometheus; Langfuse (self-hosted or cloud, decided by memory budget) | Use | One trace per agent run, joined to the app trace | Month 2 onwards |
+| 12 | Agent SLOs | SLI ratios + burn-rate alerts | Runs -> success ratio, latency, cost; noisy small samples | Prometheus rules, Alertmanager, ntfy | Use | SLOs and alerts live | Month 3 |
+| 13 | Evaluation | Fixed test set + scoring + regression gate | Tasks -> pass rate per release; flaky judge, overfitting | Hand-written runner; fault cases via flagd; baselines K8sGPT and HolmesGPT | Build; swap test vs promptfoo | Pass rate per release; regressions caught | Months 3-4 |
+| 14 | Harness chaos | Fault injection on dependencies | Faults (model 429s, tool timeouts, gateway down, poisoned runbook) -> safe failure | flagd + scripted faults | Use + build | Fails safe, no unsafe action | Month 4 (W18) |
+| 15 | Release and rollback | Versioned bundle + canary + rollback | Prompt + tools + model pins released together -> one-step rollback | Git tags + Argo CD | Use | Bad prompt rolled back in under 5 min | Month 4 |
+| 16 | Coding-agent harness | Instructions + permissions + budgets for a coding agent | - | Claude Code setup (CLAUDE.md, token rules, permission modes) | Document | Design note in docs/design/ | Any time |
+
+### Swap tests
+
+| Test | Interface held constant | Measured |
+|---|---|---|
+| Hand-written agent loop vs LangGraph | Same tools (MCP), same model alias, same eval suite | Pass rate, cost per task, lines changed |
+| Hand-written eval runner vs promptfoo | Same task set and scoring rubric | Same pass rate, effort to switch |
+| Qdrant vs pgvector | Same retrieval interface and retrieval eval | Recall at k, latency, lines changed |
 
 ## Local model capacity and GPU decision (2026-12-29)
 
