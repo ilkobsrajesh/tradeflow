@@ -42,3 +42,36 @@ Week N starts 2026-12-16 plus 7 x (N-1) days.
 
 ## Memory rule
 Each phase's components get their own Argo CD app. Scale idle parts to zero. Raise Docker to 12-14 GB only if measurements show the need.
+
+---
+
+## Harness workstream (added 2026-12-29)
+
+Goal: cover every aspect of harness engineering (the tools, context, constraints, feedback loops and runtime around the model), each with a measured proof recorded in LEARNINGS.md.
+
+| # | Harness area | What we build | Proof (measured) | When |
+|---|---|---|---|---|
+| 1 | Model access | LiteLLM: aliases (`assistant`, `ops`, `local`, later `gpu`), fallback, per-app virtual keys and budgets | Fallback rate; cost and latency per alias | Month 2; `gpu` alias in month 3 |
+| 2 | Instructions | System prompts versioned in Git, linked to Langfuse prompt versions, reviewed like code | Every answer traceable to a prompt version | Month 2 |
+| 3 | Context engineering | Hybrid RAG with reranking and citations; token budget per prompt section; summarise long runs | Answer quality vs context size; tokens per answer | Months 2-3 |
+| 4 | Memory | Short-term run state; long-term memory from postmortems | Repeat incidents resolved faster | Month 3 |
+| 5 | Tools | MCP tools with a contract: schema, bounded output, actionable errors, safe to retry | Tool-selection accuracy; tool error rate | Month 3 |
+| 6 | Loop control | Max steps, time and token budget per run, stuck-loop detection | 0 runaway runs in tests; cost per task | Month 3 |
+| 7 | Durability | Temporal workflows: resume after crash, wait for a human | Worker killed mid-run resumes | Month 3 |
+| 8 | Permissions and sandbox | Read-only service account by default, dry-run first, namespace limit, action allowlist | Out-of-scope attempts blocked and logged | Month 3 |
+| 9 | Guardrails | Input checks (personal data, injection), output checks (schema, policy), tool output treated as untrusted | Injection suite: target 0 of 20 attacks succeed | Months 3-4 |
+| 10 | Human approval | Approve/deny via ntfy, audit trail, explain before acting | Every action has an approver ID | Month 3 |
+| 11 | Agent observability | OTel GenAI spans + Langfuse: steps, tool calls, tokens, cost | One trace per agent run, joined to the app trace | Month 2 onwards |
+| 12 | Agent SLOs | Task success rate, time to resolution, cost per task, with burn alerts | SLOs and alerts live | Month 3 |
+| 13 | Evaluation | Fixed task suite from flagd faults; rubric-based judge plus human spot checks; runs on every prompt/tool/model change; compare with K8sGPT and HolmesGPT | Pass rate per release; regressions caught | Months 3-4 |
+| 14 | Harness chaos | Model 429s, tool timeouts, gateway down, poisoned runbook | Fails safe, no unsafe action | Month 4 (W18, with the chaos session) |
+| 15 | Release and rollback | Prompts, tools and model pins versioned and released together; canary; one-step rollback | Bad prompt rolled back in under 5 min | Month 4 |
+| 16 | Coding-agent harness | Document the Claude Code setup (CLAUDE.md, token rules, permissions) as a design note | Design note in docs/design/ | Any time |
+
+## Local model capacity and GPU decision (2026-12-29)
+
+- Measured: qwen3:8b on the Mac = 40.2 tokens/s, 4.8 GB on GPU; with it loaded, memory pressure reached warning (13,308 pages swapped out in 60 s).
+- Decision: keep Docker at 14 GB. LiteLLM sends `keep_alive: 2m` so the model unloads soon after use; re-measure pressure under gateway traffic.
+- No always-on cloud GPU (about $705/month for an AWS g6.xlarge in ap-south-1).
+- Month 3 GPU burst: vLLM on AWS g6.xlarge (1x NVIDIA L4) via Terraform, behind a LiteLLM `gpu` alias; run large eval and load batches; GPU metrics; destroy after each session. Measure tokens/s, cost per 1k tokens, and compare with the Mac and Groq.
+- Before the burst: check the AWS quota for G-family instances (often starts at 0 vCPUs) and set an AWS Budgets alarm (e.g. $20/month).
