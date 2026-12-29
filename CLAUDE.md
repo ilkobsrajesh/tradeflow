@@ -30,8 +30,8 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 
 ## Current status
 - Month 1 built: platform, full order flow, SLOs with ntfy alerts, gateway resilience (Tempo outage retest passed, incident 6 closed), Milestone 1 write-up.
-- Month 2 started: margin-eod CronJob with missed/failed alerts; Ollama qwen3:8b baseline measured (40.2 tokens/s). All 11 apps Synced/Healthy.
-- Next: margin-eod missed its first 18:00 run on 2026-12-28 (Mac asleep, 1 h start deadline); Docker 14 -> 12 GB and re-measure memory with the model loaded; consumer scaling experiment (risk 1 to 4 pods); then LiteLLM gateway and assistant v1.
+- Month 2 started: margin-eod CronJob, Ollama qwen3:8b baseline (40.2 tokens/s), LLM gateway design note 09. Decision 2026-12-29 (PLAN.md): Docker stays at 14 GB; LiteLLM sends keep_alive 2m; re-measure memory under gateway traffic.
+- Next: deploy LiteLLM, then assistant v1. Still open: margin-eod missed its 18:00 run on 2026-12-28 (Mac asleep, 1 h start deadline); consumer scaling experiment (risk 1 to 4 pods).
 
 ## "Stop for the day"
 1. Update Current status (3 lines at most) and the node states in docs/PROGRESS.md.
