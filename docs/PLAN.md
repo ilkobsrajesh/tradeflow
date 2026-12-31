@@ -93,3 +93,28 @@ Goal: understand the structure of every harness area well enough to implement it
 - No always-on cloud GPU (about $705/month for an AWS g6.xlarge in ap-south-1).
 - Month 3 GPU burst: vLLM on AWS g6.xlarge (1x NVIDIA L4) via Terraform, behind a LiteLLM `gpu` alias; run large eval and load batches; GPU metrics; destroy after each session. Measure tokens/s, cost per 1k tokens, and compare with the Mac and Groq.
 - Before the burst: check the AWS quota for G-family instances (often starts at 0 vCPUs) and set an AWS Budgets alarm (e.g. $20/month).
+
+## Python reading workstream (2026-12-31)
+
+Goal: explain the logic and implementation of any automation code in this repo, and read unfamiliar automation code with confidence. Writing from scratch is not the goal.
+
+Each Python file gets a walkthrough after it works: a map (purpose, inputs, outputs), a line-range table (what, why, pattern), three explain-it-back questions, a spot-the-bug exercise, and a 60-second interview explanation. Code blocks stay free of explanatory comments; walkthroughs are separate.
+
+| # | Topic | Learned in | When |
+|---|---|---|---|
+| 1 | Script structure, functions, data structures, exceptions | services/margin/main.py | Next session |
+| 2 | Config from environment variables, logging, exit codes | margin, settlement | Next session |
+| 3 | Database access: transactions, upsert | margin | With 1–2 |
+| 4 | Kafka consumer loop, at-least-once delivery, status guards | settlement | After 3 |
+| 5 | HTTP calls: timeouts, retries with backoff, JSON | LiteLLM client | LiteLLM deploy |
+| 6 | OpenTelemetry spans and metrics in code | margin, services | After 5 |
+| 7 | Typed data: dataclasses, Pydantic, JSON schema | tools, output validation | Assistant build |
+| 8 | Hand-written agent loop | assistant, OpsDesk | Assistant build |
+| 9 | Decorators and async/await | MCP tools, parallel calls | Assistant build |
+| 10 | MCP tool server | assistant and OpsDesk tools | Assistant build |
+| 11 | Eval runner | evals | Evals phase |
+| 12 | Temporal workflows and activities | OpsDesk | OpsDesk build |
+| 13 | Tests: pytest, mocking models and APIs | agent loop, tools | Evals phase |
+| 14 | Packaging: venv, pinned requirements, Dockerfile | every service | Supply-chain task |
+
+Proof: for each file, a 2-minute explanation without notes and the planted bug found.
