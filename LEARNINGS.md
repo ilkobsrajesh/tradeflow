@@ -34,3 +34,6 @@
 | 2027-01-01 | Gemini free-tier latency, one-word prompt, direct | gemini-3.8-flash 54.5 s (101 thinking tokens); gemini-3.5-flash-lite 4.1 s (0) | Primary switched to flash-lite; 3.8-flash kept as the deep alias |
 | 2027-01-01 | LiteLLM fallback under a slow primary | Gemini 3.8 timed out, Groq answered: 70.4 s total, Groq itself 0.05 s; with fallbacks disabled 166.5 s (timeouts retried) | timeout 60 -> 20 s; no retries on timeouts, 2 on 429, 1 on 5xx |
 | 2027-01-01 | LiteLLM 1.108.36 aliases through the gateway | assistant 3.8 s, ops 3.9 s (flash-lite), local 6.1 s (qwen3:8b); 0 fallbacks | One-word prompt via port-forward |
+| 2027-01-01 | Fallback drill (primary = nonexistent Gemini model) | 200 from Groq in 2.2 s; 0 retries, 1 fallback | fallback-drill alias kept in Git; mock_testing_fallbacks is disabled by default in LiteLLM and stays off |
+| 2027-01-01 | Network policies in ai (default-deny egress, DNS, LiteLLM-only egress) | Running probe pod: DNS allowed, internet and Ollama blocked (timeouts); LiteLLM: Gemini 1.5 s, Groq 1.1 s, Ollama 5.4 s | Gateway bypass blocked for every pod but LiteLLM |
+| 2027-01-01 | Policy enforcement race (kindnet) | A pod tested the instant it starts: all ALLOWED; the same test after 15 s: BLOCKED | kindnet learns new pods ~1 s after start; test policies on running pods; Cilium/Calico avoid the window |
