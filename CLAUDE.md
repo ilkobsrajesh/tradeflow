@@ -45,3 +45,20 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 
 ## Map
 - docs/MAP.md shows what runs where and which file controls it. Update it whenever a component is added or moved.
+
+## Sprint mode
+When I say "run sprint <file>", these rules replace "How we work" until the sprint ends or I say "stop".
+- Work through docs/sprints/<file> step by step without waiting for approval between steps. Read only the files a step needs.
+- After each step: run its acceptance check, record numbers in LEARNINGS.md (with date, method, sample size), commit with a message naming the step, push.
+- After every push: refresh the Argo CD app and confirm .status.sync.revision equals git rev-parse HEAD before testing.
+- Stop and wait for me at every gate:
+  - SECRET: any new credential. Print the exact command for me to run with hidden prompts (read -rs). Never read, print or pipe a secret value into your own context.
+  - DESTRUCTIVE: deleting a cluster, namespace, PVC, database or Git history; force-push; scripts/reset.sh 2 or 3.
+  - DECISION: a step marked DECISION. Give options, a recommendation and the trade-off in 5 lines.
+  - END: the end of the sprint. Give a summary: what was built, the numbers, open issues, and which Python files need a walkthrough.
+- Tests that need an API key run inside a pod that mounts the secret with envFrom. Never load a key into the shell.
+- In zsh always write ${VAR}, never $VAR, especially before a colon.
+- Verify every new version online before pinning it; add it to versions.lock.yaml. Check that images have a linux/arm64 build.
+- Test network policies from a pod that has been running for at least 15 seconds.
+- A step that fails twice with the same error: stop, show the error and the two attempts, and wait.
+- Label each result Built or Measured. Never report a number you did not measure.
