@@ -7,22 +7,29 @@ data:
   config.yaml: |
     model_list:
       - model_name: assistant
-        litellm_params: { model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY }
+        litellm_params: { model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY }
       - model_name: ops
-        litellm_params: { model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY }
+        litellm_params: { model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY }
+      - model_name: deep
+        litellm_params: { model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY, timeout: 120 }
       - model_name: groq-fallback
         litellm_params: { model: groq/openai/gpt-oss-120b, api_key: os.environ/GROQ_API_KEY }
       - model_name: local
         litellm_params: { model: ollama_chat/qwen3:8b, api_base: "http://ollama.ai.svc.cluster.local:11434" }
     router_settings:
+      timeout: 20
       num_retries: 2
-      timeout: 60
+      retry_policy:
+        TimeoutErrorRetries: 0
+        RateLimitErrorRetries: 2
+        InternalServerErrorRetries: 1
+        BadRequestErrorRetries: 0
+        AuthenticationErrorRetries: 0
       fallbacks:
         - assistant: [groq-fallback, local]
         - ops: [groq-fallback, local]
     litellm_settings:
       drop_params: true
-      request_timeout: 60
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
       database_url: os.environ/DATABASE_URL
