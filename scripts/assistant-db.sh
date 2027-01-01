@@ -14,6 +14,7 @@ select 'create role assistant_ro' where not exists (select from pg_roles where r
 alter role assistant_ro with login nosuperuser nocreatedb nocreaterole connection limit 10 password '${PW}';
 alter role assistant_ro set default_transaction_read_only = on;
 alter role assistant_ro set statement_timeout = '5s';
+grant connect on database tradeflow to assistant_ro;
 grant usage on schema public to assistant_ro;
 grant select on orders, settlements, margin_results to assistant_ro;
 SQL
