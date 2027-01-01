@@ -9,7 +9,7 @@ spec:
   template:
     metadata:
       labels: { app: litellm }
-      annotations: { tradeflow/config-version: "6" }
+      annotations: { tradeflow/config-version: "7" }
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -25,7 +25,8 @@ spec:
           env:
             - { name: LITELLM_OTEL_V2, value: "true" }
             - { name: LITELLM_OTEL_LANGFUSE_SPAN_SCOPE, value: llm_only }  # model calls only, no auth or database spans
-            - { name: LANGFUSE_TRACING_ENVIRONMENT, value: lab }
+            - { name: OTEL_ENVIRONMENT_NAME, value: lab }
+            - { name: OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT, value: SPAN_ONLY }  # prompts and answers go to Langfuse: synthetic data only
           resources:
             requests: { cpu: 200m, memory: 768Mi }
             limits: { memory: 1536Mi }
