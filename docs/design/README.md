@@ -13,3 +13,4 @@ One note per component: diagram, decisions (chosen vs alternative, trade-off), f
 | 07 | [GitOps](07-gitops.md) |
 | 08 | [Batch jobs (margin)](08-batch-jobs.md) |
 | 09 | [LLM gateway](09-llm-gateway.md) |
+| 10 | [LLM gateway as deployed](10-llm-gateway-deployed.md) |

@@ -42,6 +42,7 @@ flowchart TD
   argo --> mon
   tf -- "traces, metrics (OTLP :4318); logs read from files" --> agent
   assistant -- "traces, metrics (OTLP :4318)" --> agent
+  litellm -- "traces, no prompt text (OTLP :4318)" --> gw
   gw -- metrics --> prom
   operator -.-> agent
   operator -.-> gw
@@ -72,6 +73,7 @@ Paths are under `gitops/platform/` unless shown otherwise. After a change: commi
 | Qdrant; reranker model | `ai/qdrant.yaml`; `ai/reranker.yaml` |
 | Gateway keys (secrets in ai) | `llm-key-assistant`: aliases assistant, embed; `llm-key-ingest`: alias embed |
 | Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` (load tests use alias `load-test`, which Langfuse never sees) |
+| Who may call LiteLLM, what LiteLLM may reach | `ai/network-policy.yaml` (callers need the label `tradeflow/llm-client: "true"`) |
 | What LiteLLM sends to Langfuse | `callbacks` in `ai/litellm-config.yaml`, env in `ai/litellm.yaml`, secret `langfuse-keys` |
 | Kafka, Postgres | `tradeflow-data/kafka.yaml`, `tradeflow-data/postgres.yaml` |
 | Log collection, pod labels on telemetry | `otel-collectors/agent.yaml` |

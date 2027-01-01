@@ -6,7 +6,7 @@ flowchart LR
   logs[Log files: /var/log/pods] --> agent
   subgraph GW[OTel gateway]
     sm[Span metrics: from 100% spans]
-    ts[Tail sampling: errors, slow, 10%]
+    ts[Tail sampling: errors, slow, assistant, 10%]
     lg[Logs: batched]
   end
   agent --> sm
