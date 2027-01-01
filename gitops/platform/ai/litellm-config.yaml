@@ -12,6 +12,8 @@ data:
         litellm_params: { model: gemini/gemini-3.5-flash-lite, api_key: os.environ/GEMINI_API_KEY }
       - model_name: deep
         litellm_params: { model: gemini/gemini-3.8-flash, api_key: os.environ/GEMINI_API_KEY, timeout: 120 }
+      - model_name: fallback-drill
+        litellm_params: { model: gemini/tradeflow-drill-no-such-model, api_key: os.environ/GEMINI_API_KEY }
       - model_name: groq-fallback
         litellm_params: { model: groq/openai/gpt-oss-120b, api_key: os.environ/GROQ_API_KEY }
       - model_name: local
@@ -28,6 +30,7 @@ data:
       fallbacks:
         - assistant: [groq-fallback, local]
         - ops: [groq-fallback, local]
+        - fallback-drill: [groq-fallback, local]
     litellm_settings:
       drop_params: true
     general_settings:
