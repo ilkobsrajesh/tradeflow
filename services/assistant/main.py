@@ -67,7 +67,8 @@ def ask(body: Question, x_client_id: str = Header(default="")):
         raise HTTPException(401, "missing or malformed X-Client-Id")
     started = time.time()
     outcome, attempts, usages, answer = "error", 0, [], FALLBACK
-    with t.tracer.start_as_current_span("POST /ask", kind=SpanKind.SERVER, attributes={
+    # FastAPI creates the server span "POST /ask" itself; this is its child.
+    with t.tracer.start_as_current_span("answer question", attributes={
             "client.id": x_client_id, "tradeflow.prompt.version": PROMPT_VERSION}) as span:
         try:
             with t.tracer.start_as_current_span("read client records", kind=SpanKind.CLIENT,
@@ -95,7 +96,7 @@ def ask(body: Question, x_client_id: str = Header(default="")):
             "client_id": x_client_id, "outcome": outcome, "attempts": attempts, "prompt_version": PROMPT_VERSION,
             "latency_s": round(seconds, 2), "input_tokens": tokens_in, "output_tokens": tokens_out, "cost_usd": usd}})
         return {**answer.model_dump(), "outcome": outcome, "attempts": attempts, "prompt_version": PROMPT_VERSION,
-                "model": usages[-1]["model"] if usages else None, "input_tokens": tokens_in, "output_tokens": tokens_out,
+                "model": usages[-1]["model"] if usages else None, "fallbacks": sum(u["fallbacks"] for u in usages), "input_tokens": tokens_in, "output_tokens": tokens_out,
                 "cost_usd": usd, "trace_id": format(span.get_span_context().trace_id, "032x")}
 
 

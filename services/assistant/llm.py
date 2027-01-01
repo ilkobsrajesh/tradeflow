@@ -13,7 +13,7 @@ client = httpx.Client(base_url=os.environ["LLM_BASE_URL"], timeout=70,
 
 
 def chat(messages, prompt_version):
-    """Returns (text, usage). usage has input_tokens, output_tokens, cost and model."""
+    """Returns (text, usage). usage has input_tokens, output_tokens, cost, model and fallbacks."""
     with tracer.start_as_current_span(f"chat {MODEL}", kind=SpanKind.CLIENT, attributes={
             "gen_ai.operation.name": "chat", "gen_ai.provider.name": "litellm", "gen_ai.request.model": MODEL,
             "tradeflow.prompt.version": prompt_version}) as span:
@@ -24,9 +24,12 @@ def chat(messages, prompt_version):
         body = r.json()
         u = body.get("usage") or {}
         usage = {"input_tokens": u.get("prompt_tokens", 0), "output_tokens": u.get("completion_tokens", 0),
-                 "cost": float(r.headers.get("x-litellm-response-cost") or 0), "model": body.get("model", "")}
+                 "cost": float(r.headers.get("x-litellm-response-cost") or 0), # the body only repeats the alias; the header names the model that really answered
+                 "model": r.headers.get("x-litellm-model-name") or body.get("model", ""),
+                 "fallbacks": int(r.headers.get("x-litellm-attempted-fallbacks") or 0)}
         span.set_attribute("gen_ai.response.model", usage["model"])
         span.set_attribute("gen_ai.usage.input_tokens", usage["input_tokens"])
         span.set_attribute("gen_ai.usage.output_tokens", usage["output_tokens"])
+        span.set_attribute("tradeflow.llm.fallbacks", usage["fallbacks"])
         span.set_attribute("tradeflow.llm.cost_usd", usage["cost"])
         return body["choices"][0]["message"]["content"] or "", usage
