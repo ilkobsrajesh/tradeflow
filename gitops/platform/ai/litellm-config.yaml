@@ -38,7 +38,9 @@ data:
         - fallback-drill: [groq-fallback, local]
     litellm_settings:
       drop_params: true
-      callbacks: ["langfuse_otel"]
+      callbacks: ["otel", "langfuse_otel"]  # otel first: it owns the export to the collector
+    callback_settings:
+      otel: { capture_message_content: NO_CONTENT }  # Tempo gets no prompt or answer text
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
       database_url: os.environ/DATABASE_URL
