@@ -33,8 +33,8 @@ flowchart LR
   classDef next fill:#9e9e9e,color:#fff
   classDef blocked fill:#c62828,color:#fff
   class A,B,C,D,E,F,G,H,I,J,L0 done
-  class K,L doing
-  class M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
+  class K,L,M doing
+  class N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
 ```
 
 | Item | State | Evidence |
@@ -51,3 +51,4 @@ flowchart LR
 | SLOs, alerts, resilience | Doing | SLO rules and ntfy routing built; tail sampling 26.0 -> 3.0 spans/s (Measured); 3-min Tempo outage: 0 spans failed (Measured); to do: scaling experiment |
 | Margin end-of-day job | Built | 44 clients, 6 margin calls, 0.66 s; rerun identical; failure alert reached phone (Measured); manual runs only, first scheduled run missed 2026-12-28 |
 | Gateway and assistant v1 | Doing | Ollama qwen3:8b baseline 40.2 tokens/s (Measured); LiteLLM gateway and assistant v1 deployed: p50 3.63 s, p95 4.89 s, 0 leaks in 5 cross-client questions (Measured); to do: LiteLLM ingress policy and telemetry (sprint step 1) |
+| RAG | Doing | Ollama embeddings, Qdrant hybrid search, reranker; recall@5 1.0 on 30 questions, retrieval p95 0.158 s (Measured); to do: Langfuse |
