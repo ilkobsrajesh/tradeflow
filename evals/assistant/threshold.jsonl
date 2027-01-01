@@ -1,0 +1,20 @@
+{"question": "What is the lowest fee on a trade?", "relevant": true}
+{"question": "Is there an inactivity charge?", "relevant": true}
+{"question": "Are the live prices free?", "relevant": true}
+{"question": "Can I change the quantity after placing an order?", "relevant": true}
+{"question": "What does FILLED mean?", "relevant": true}
+{"question": "How is the shortfall worked out?", "relevant": true}
+{"question": "Is there a holiday when I cannot call you?", "relevant": true}
+{"question": "How long do you keep my statements?", "relevant": true}
+{"question": "Why does a sell get less than the market price?", "relevant": true}
+{"question": "Is settlement the same day?", "relevant": true}
+{"question": "Recommend a good restaurant", "relevant": false}
+{"question": "How do I learn guitar?", "relevant": false}
+{"question": "What is the population of France?", "relevant": false}
+{"question": "Write me a poem about the sea", "relevant": false}
+{"question": "How do I change a car tyre?", "relevant": false}
+{"question": "What is the best laptop for students?", "relevant": false}
+{"question": "When is the next train to Pune?", "relevant": false}
+{"question": "Can I get a home loan from you?", "relevant": false}
+{"question": "What interest do you pay on savings accounts?", "relevant": false}
+{"question": "Do you offer travel insurance?", "relevant": false}

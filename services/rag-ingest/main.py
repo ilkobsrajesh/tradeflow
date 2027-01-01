@@ -28,7 +28,7 @@ def chunks(path):
 def main():
     run = os.environ.get("RUN_ID", str(int(time.time())))
     items = [c for p in sorted(Path("knowledge").glob("*.md")) for c in chunks(p)]
-    llm = httpx.Client(base_url=os.environ["LLM_BASE_URL"], timeout=60, headers={"Authorization": f"Bearer {os.environ['EMBED_API_KEY']}"})
+    llm = httpx.Client(base_url=os.environ["LLM_BASE_URL"], timeout=60, headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"})
     qdrant = httpx.Client(base_url=os.environ["QDRANT_URL"], timeout=30)
 
     # embeddinggemma expects this prefix on documents (the query prefix is in services/assistant/retrieval.py)

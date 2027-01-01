@@ -1,0 +1,39 @@
+# Runs once per version: change the documents, raise the version here and in services/rag-ingest/VERSION.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: rag-ingest-0.1.0, namespace: ai, labels: { app: rag-ingest } }
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 600
+  template:
+    metadata: { labels: { app: rag-ingest, tradeflow/llm-client: "true" } }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: rag-ingest
+          image: tradeflow/rag-ingest:0.1.0
+          imagePullPolicy: Never
+          envFrom:
+            - secretRef: { name: llm-key-ingest }  # LLM_API_KEY, alias embed only
+          env:
+            - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
+            - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
+            - { name: COLLECTION, value: rules_v1 }
+            - { name: ALIAS, value: rules }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: rag-ingest-egress, namespace: ai }
+spec:
+  podSelector: { matchLabels: { app: rag-ingest } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: litellm } } }]
+      ports: [{ protocol: TCP, port: 4000 }]
+    - to: [{ podSelector: { matchLabels: { app: qdrant } } }]
+      ports: [{ protocol: TCP, port: 6333 }]

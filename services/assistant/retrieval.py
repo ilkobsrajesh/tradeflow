@@ -9,7 +9,7 @@ from telemetry import tracer
 MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.45"))
 TOP = 5
 embedder = httpx.Client(base_url=os.environ["LLM_BASE_URL"], timeout=15,
-                        headers={"Authorization": f"Bearer {os.environ['EMBED_API_KEY']}"})
+                        headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"})
 qdrant = httpx.Client(base_url=os.environ["QDRANT_URL"], timeout=5)
 reranker = httpx.Client(base_url=os.environ["RERANK_URL"], timeout=10)
 
@@ -39,10 +39,11 @@ def rerank(question, found):
         return [found[x["index"]] for x in r.raise_for_status().json()]  # sorted, best first
 
 
-def search(question):
-    """Returns passages as records with an "id" the model can cite; [] means nothing relevant (abstain)."""
+def search(question, vector=None):
+    """Returns passages as records with an "id" the model can cite; [] means nothing relevant (abstain).
+    Evaluations may pass a ready-made question vector."""
     with tracer.start_as_current_span("retrieve rules") as span:
-        best, found = candidates(question, embed(question))
+        best, found = candidates(question, vector or embed(question))
         keep = best >= MIN_SIMILARITY
         span.set_attributes({"tradeflow.rag.best_similarity": best, "tradeflow.rag.abstained": not keep})
         top = rerank(question, found)[:TOP] if keep else []

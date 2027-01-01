@@ -11,16 +11,19 @@ spec:
       enableServiceLinks: false
       containers:
         - name: assistant
-          image: tradeflow/assistant:0.1.1
+          image: tradeflow/assistant:0.2.0
           imagePullPolicy: Never
           ports: [{ name: http, containerPort: 8080 }]
           envFrom:
-            - secretRef: { name: llm-key-assistant }  # LLM_API_KEY
+            - secretRef: { name: llm-key-assistant }  # LLM_API_KEY, aliases assistant and embed
             - secretRef: { name: assistant-db }       # PGUSER, PGPASSWORD (scripts/assistant-db.sh)
           env:
             - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
             - { name: LLM_MODEL, value: assistant }
-            - { name: PROMPT_VERSION, value: v1 }
+            - { name: PROMPT_VERSION, value: v1.1 }
+            - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
+            - { name: RERANK_URL, value: "http://reranker.ai.svc.cluster.local:8080" }
+            - { name: RAG_MIN_SIMILARITY, value: "0.45" }
             - { name: PGHOST, value: postgres.tradeflow.svc.cluster.local }
             - { name: PGDATABASE, value: tradeflow }
             - { name: PGSSLMODE, value: disable }
@@ -54,6 +57,10 @@ spec:
   egress:
     - to: [{ podSelector: { matchLabels: { app: litellm } } }]
       ports: [{ protocol: TCP, port: 4000 }]
+    - to: [{ podSelector: { matchLabels: { app: qdrant } } }]
+      ports: [{ protocol: TCP, port: 6333 }]
+    - to: [{ podSelector: { matchLabels: { app: reranker } } }]
+      ports: [{ protocol: TCP, port: 8080 }]
     - to:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: tradeflow } }
           podSelector: { matchLabels: { app: postgres } }
