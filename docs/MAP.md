@@ -71,7 +71,8 @@ Paths are under `gitops/platform/` unless shown otherwise. After a change: commi
 | Rule search, similarity threshold | `services/assistant/retrieval.py`, `RAG_MIN_SIMILARITY` in `ai/assistant.yaml` |
 | Qdrant; reranker model | `ai/qdrant.yaml`; `ai/reranker.yaml` |
 | Gateway keys (secrets in ai) | `llm-key-assistant`: aliases assistant, embed; `llm-key-ingest`: alias embed |
-| Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` |
+| Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` (load tests use alias `load-test`, which Langfuse never sees) |
+| What LiteLLM sends to Langfuse | `callbacks` in `ai/litellm-config.yaml`, env in `ai/litellm.yaml`, secret `langfuse-keys` |
 | Kafka, Postgres | `tradeflow-data/kafka.yaml`, `tradeflow-data/postgres.yaml` |
 | Log collection, pod labels on telemetry | `otel-collectors/agent.yaml` |
 | Queue, retry, sampling, span metrics | `otel-collectors/gateway.yaml` |
