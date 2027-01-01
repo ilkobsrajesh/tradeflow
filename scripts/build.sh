@@ -19,6 +19,7 @@ for dir in services/*/; do
   echo "==> Building ${img}"
   ctx=()
   [ -d "prompts/${name}" ] && ctx=(--build-context "prompts=prompts/${name}")
+  [ "$name" = "rag-ingest" ] && ctx=(--build-context "knowledge=knowledge")
   docker build -q ${ctx[@]+"${ctx[@]}"} -t "$img" "$dir" >/dev/null
   kind load docker-image "$img" --name "$CLUSTER" >/dev/null
   echo "    loaded into ${CLUSTER}"

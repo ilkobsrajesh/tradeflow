@@ -18,6 +18,8 @@ data:
         litellm_params: { model: groq/openai/gpt-oss-120b, api_key: os.environ/GROQ_API_KEY }
       - model_name: local
         litellm_params: { model: ollama_chat/qwen3:8b, api_base: "http://ollama.ai.svc.cluster.local:11434", keep_alive: "2m" }
+      - model_name: embed
+        litellm_params: { model: ollama/embeddinggemma:300m, api_base: "http://ollama.ai.svc.cluster.local:11434", keep_alive: "2m" }
     router_settings:
       timeout: 20
       num_retries: 2

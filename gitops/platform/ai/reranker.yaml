@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: reranker-models, namespace: ai }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reranker, namespace: ai }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: reranker } }
+  template:
+    metadata: { labels: { app: reranker } }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: reranker
+          image: ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-1.10.1
+          args: ["--model-id", "cross-encoder/ms-marco-MiniLM-L6-v2", "--port", "8080", "--huggingface-hub-cache", "/data"]
+          ports: [{ name: http, containerPort: 8080 }]
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 768Mi }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          volumeMounts: [{ name: models, mountPath: /data }]
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: reranker-models }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: reranker, namespace: ai }
+spec:
+  selector: { app: reranker }
+  ports: [{ name: http, port: 8080, targetPort: http }]
+---
+# Internet 443 only: the model comes from Hugging Face on first start, then from the volume.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: reranker-egress, namespace: ai }
+spec:
+  podSelector: { matchLabels: { app: reranker } }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports: [{ protocol: TCP, port: 443 }]

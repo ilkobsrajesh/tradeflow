@@ -1,0 +1,35 @@
+{"question": "How much commission do I pay per order?", "expected": ["fee-schedule.md"]}
+{"question": "Is there a minimum commission?", "expected": ["fee-schedule.md"]}
+{"question": "Do I pay anything for a rejected order?", "expected": ["fee-schedule.md"]}
+{"question": "What does settlement cost me?", "expected": ["fee-schedule.md"]}
+{"question": "Will I be charged if I stop trading for a year?", "expected": ["fee-schedule.md"]}
+{"question": "How do I get live prices for free?", "expected": ["fee-schedule.md"]}
+{"question": "When are fees taken from my account?", "expected": ["fee-billing.md"]}
+{"question": "I think a fee is wrong, how long do I have to complain?", "expected": ["fee-billing.md"]}
+{"question": "Is there a discount for heavy traders?", "expected": ["fee-billing.md"]}
+{"question": "Which stocks can I trade?", "expected": ["order-types.md"]}
+{"question": "Why was my execution price different from my order price?", "expected": ["order-types.md", "execution-and-spread.md"]}
+{"question": "Can an order be partly filled?", "expected": ["order-types.md"]}
+{"question": "What does RISK_APPROVED mean?", "expected": ["order-lifecycle.md"]}
+{"question": "Can I cancel an order?", "expected": ["order-lifecycle.md"]}
+{"question": "How much is added to the market price when I buy?", "expected": ["execution-and-spread.md"]}
+{"question": "My order was rejected because of a stale market price, what now?", "expected": ["execution-and-spread.md"]}
+{"question": "What is my maximum exposure?", "expected": ["exposure-limit.md"]}
+{"question": "How long is the exposure window?", "expected": ["exposure-limit.md"]}
+{"question": "Can my trading limit be raised?", "expected": ["exposure-limit.md"]}
+{"question": "How is initial margin calculated?", "expected": ["margin-initial.md"]}
+{"question": "At what time is margin worked out each day?", "expected": ["margin-initial.md"]}
+{"question": "What is variation margin?", "expected": ["margin-variation.md"]}
+{"question": "What triggers a margin call?", "expected": ["margin-calls.md"]}
+{"question": "By when must I pay a margin call?", "expected": ["margin-calls.md"]}
+{"question": "What happens if I ignore a margin call?", "expected": ["margin-calls.md"]}
+{"question": "How many days until my trade settles?", "expected": ["settlement-rules.md"]}
+{"question": "Does the settled amount include commission?", "expected": ["settlement-rules.md"]}
+{"question": "Could I be charged twice for one trade?", "expected": ["settlement-rules.md"]}
+{"question": "Do I get money back if settlement is very late?", "expected": ["settlement-delays.md"]}
+{"question": "When is client service open?", "expected": ["account-service.md"]}
+{"question": "What is the weather in Mumbai today?", "expected": []}
+{"question": "Can I trade bitcoin options?", "expected": []}
+{"question": "How do I reset my router?", "expected": []}
+{"question": "What is the capital gains tax rate?", "expected": []}
+{"question": "Who won the cricket match yesterday?", "expected": []}

@@ -16,6 +16,10 @@ flowchart TD
 
   subgraph ai[namespace ai]
     assistant[assistant] --> litellm[LiteLLM gateway]
+    assistant -- "rule search" --> qdrant[(Qdrant: rules)]
+    assistant --> reranker[reranker: TEI]
+    ingest[rag-ingest job] --> litellm
+    ingest --> qdrant
   end
   litellm --> models[Gemini, Groq, Ollama on the Mac]
   assistant -- "read only (assistant_ro)" --> data
@@ -61,6 +65,11 @@ Paths are under `gitops/platform/` unless shown otherwise. After a change: commi
 | Assistant deployment, its network policy | `ai/assistant.yaml` |
 | Assistant code; prompt | `services/assistant/`; `prompts/assistant/<version>.md` (built into the image) |
 | Assistant database role and secret | `scripts/assistant-db.sh` |
+| Rule documents (then raise `services/rag-ingest/VERSION` and the job version) | `knowledge/*.md` |
+| Ingestion job, its network policy | `services/rag-ingest/`, `ai/rag-ingest.yaml` |
+| Rule search, similarity threshold | `services/assistant/retrieval.py`, `RAG_MIN_SIMILARITY` in `ai/assistant.yaml` |
+| Qdrant; reranker model | `ai/qdrant.yaml`; `ai/reranker.yaml` |
+| Key for the `embed` alias | `scripts/embed-key.sh` |
 | Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` |
 | Kafka, Postgres | `tradeflow-data/kafka.yaml`, `tradeflow-data/postgres.yaml` |
 | Log collection, pod labels on telemetry | `otel-collectors/agent.yaml` |

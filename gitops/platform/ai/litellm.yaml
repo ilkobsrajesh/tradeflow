@@ -9,7 +9,7 @@ spec:
   template:
     metadata:
       labels: { app: litellm }
-      annotations: { tradeflow/config-version: "4" }
+      annotations: { tradeflow/config-version: "5" }
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

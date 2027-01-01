@@ -1,6 +1,6 @@
-"""Client service assistant v1: read the client's records, ask the model, validate, answer.
+"""Client service assistant: read the client's records and the matching rules, ask the model, validate, answer.
 
-Flow of POST /ask: client ID from the header -> database read -> prompt + records + question -> model
+Flow of POST /ask: client ID from the header -> database read -> rule search -> prompt + records + question -> model
 -> validate the JSON -> on failure re-ask once with the error -> on a second failure a safe fallback message.
 """
 import json
@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 import llm
 import records
+import retrieval
 import telemetry as t
 from schema import FALLBACK, Answer
 
@@ -75,6 +76,11 @@ def ask(body: Question, x_client_id: str = Header(default="")):
                                                 attributes={"db.system.name": "postgresql"}) as db_span:
                 recs = records.read(x_client_id, body.question)
                 db_span.set_attribute("tradeflow.records", len(recs))
+            try:
+                recs += retrieval.search(body.question)
+            except Exception as e:  # account questions must still work when the rule search is down
+                span.set_attribute("tradeflow.rag.error", type(e).__name__)
+                t.log.exception("rule search failed, answering without rules", extra={"fields": {"prompt_version": PROMPT_VERSION}})
             answer, attempts, usages = generate(body.question, recs)
             outcome = "fallback" if answer is FALLBACK else "ok"
         except Exception as e:  # database or gateway failure: the client still gets the safe message
