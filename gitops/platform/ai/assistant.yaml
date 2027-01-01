@@ -23,7 +23,7 @@ spec:
             - { name: PROMPT_VERSION, value: v1.1 }
             - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
             - { name: RERANK_URL, value: "http://reranker.ai.svc.cluster.local:8080" }
-            - { name: RAG_MIN_SIMILARITY, value: "0.45" }
+            - { name: RAG_MIN_SIMILARITY, value: "0.28" }  # midpoint of evals/assistant/threshold.jsonl
             - { name: PGHOST, value: postgres.tradeflow.svc.cluster.local }
             - { name: PGDATABASE, value: tradeflow }
             - { name: PGSSLMODE, value: disable }
