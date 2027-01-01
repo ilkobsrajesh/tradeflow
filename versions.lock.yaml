@@ -28,3 +28,9 @@ images:
   distroless: "gcr.io/distroless/static-debian12:nonroot"
   kafka: "apache/kafka:4.4.0"
   postgres: "postgres:19.0-alpine"
+python_packages:  # new in services/assistant; cp315 arm64 wheels checked on PyPI 2027-01-01
+  fastapi: "0.170.9"
+  uvicorn: "0.58.0"
+  pydantic: "2.14.4"
+  httpx: "0.29.0"
+  psycopg_pool: "3.3.4"

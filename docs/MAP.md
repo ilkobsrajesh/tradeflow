@@ -14,6 +14,12 @@ flowchart TD
     data[(Kafka, Postgres)]
   end
 
+  subgraph ai[namespace ai]
+    assistant[assistant] --> litellm[LiteLLM gateway]
+  end
+  litellm --> models[Gemini, Groq, Ollama on the Mac]
+  assistant -- "read only (assistant_ro)" --> data
+
   subgraph obs[namespace observability]
     agent[OTel agent: agent.yaml] --> gw[OTel gateway: gateway.yaml]
     gw --> tempo[Tempo: traces]
@@ -27,8 +33,10 @@ flowchart TD
 
   argo --> tf
   argo --> obs
+  argo --> ai
   argo --> mon
   tf -- "traces, metrics (OTLP :4318); logs read from files" --> agent
+  assistant -- "traces, metrics (OTLP :4318)" --> agent
   gw -- metrics --> prom
   operator -.-> agent
   operator -.-> gw
@@ -50,6 +58,10 @@ Paths are under `gitops/platform/` unless shown otherwise. After a change: commi
 | Service version, env vars, replicas, limits | `tradeflow-services/<svc>.yaml` |
 | Service code | `services/<svc>/`, then `scripts/build.sh` |
 | Java auto-tracing | `tradeflow-services/instrumentation.yaml`, plus the annotation in `risk.yaml` |
+| Assistant deployment, its network policy | `ai/assistant.yaml` |
+| Assistant code; prompt | `services/assistant/`; `prompts/assistant/<version>.md` (built into the image) |
+| Assistant database role and secret | `scripts/assistant-db.sh` |
+| Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` |
 | Kafka, Postgres | `tradeflow-data/kafka.yaml`, `tradeflow-data/postgres.yaml` |
 | Log collection, pod labels on telemetry | `otel-collectors/agent.yaml` |
 | Queue, retry, sampling, span metrics | `otel-collectors/gateway.yaml` |
