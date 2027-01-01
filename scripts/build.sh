@@ -17,7 +17,9 @@ for dir in services/*/; do
     continue
   fi
   echo "==> Building ${img}"
-  docker build -q -t "$img" "$dir" >/dev/null
+  ctx=()
+  [ -d "prompts/${name}" ] && ctx=(--build-context "prompts=prompts/${name}")
+  docker build -q ${ctx[@]+"${ctx[@]}"} -t "$img" "$dir" >/dev/null
   kind load docker-image "$img" --name "$CLUSTER" >/dev/null
   echo "    loaded into ${CLUSTER}"
 done
