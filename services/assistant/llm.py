@@ -2,6 +2,7 @@
 import os
 
 import httpx
+from opentelemetry.propagate import inject
 from opentelemetry.trace import SpanKind
 
 from telemetry import tracer
@@ -17,9 +18,12 @@ def chat(messages, prompt_version):
     with tracer.start_as_current_span(f"chat {MODEL}", kind=SpanKind.CLIENT, attributes={
             "gen_ai.operation.name": "chat", "gen_ai.provider.name": "litellm", "gen_ai.request.model": MODEL,
             "tradeflow.prompt.version": prompt_version}) as span:
-        r = client.post("/v1/chat/completions", json={
+        headers = {}
+        inject(headers)  # the gateway continues this trace, so Langfuse and Tempo share one trace ID
+        r = client.post("/v1/chat/completions", headers=headers, json={
             "model": MODEL, "messages": messages, "temperature": 0, "max_tokens": 800,
-            "response_format": {"type": "json_object"}})
+            "response_format": {"type": "json_object"},
+            "metadata": {"trace_name": "assistant", "tags": [f"prompt:{prompt_version}"]}})
         r.raise_for_status()
         body = r.json()
         u = body.get("usage") or {}

@@ -2,6 +2,7 @@
 import os
 
 import httpx
+from opentelemetry.propagate import inject
 from opentelemetry.trace import SpanKind
 
 from telemetry import tracer
@@ -17,7 +18,9 @@ reranker = httpx.Client(base_url=os.environ["RERANK_URL"], timeout=10)
 def embed(question):
     with tracer.start_as_current_span("embeddings embed", kind=SpanKind.CLIENT, attributes={
             "gen_ai.operation.name": "embeddings", "gen_ai.provider.name": "litellm", "gen_ai.request.model": "embed"}):
-        r = embedder.post("/v1/embeddings", json={"model": "embed", "input": [f"task: search result | query: {question}"]})
+        headers = {}
+        inject(headers)
+        r = embedder.post("/v1/embeddings", headers=headers, json={"model": "embed", "input": [f"task: search result | query: {question}"]})
         return r.raise_for_status().json()["data"][0]["embedding"]
 
 

@@ -9,7 +9,7 @@ spec:
   template:
     metadata:
       labels: { app: litellm }
-      annotations: { tradeflow/config-version: "5" }
+      annotations: { tradeflow/config-version: "6" }
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -21,6 +21,11 @@ spec:
           envFrom:
             - secretRef: { name: litellm-secrets }
             - secretRef: { name: litellm-db }
+            - secretRef: { name: langfuse-keys }  # LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_HOST
+          env:
+            - { name: LITELLM_OTEL_V2, value: "true" }
+            - { name: LITELLM_OTEL_LANGFUSE_SPAN_SCOPE, value: llm_only }  # model calls only, no auth or database spans
+            - { name: LANGFUSE_TRACING_ENVIRONMENT, value: lab }
           resources:
             requests: { cpu: 200m, memory: 768Mi }
             limits: { memory: 1536Mi }

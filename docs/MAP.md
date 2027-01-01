@@ -22,6 +22,7 @@ flowchart TD
     ingest --> qdrant
   end
   litellm --> models[Gemini, Groq, Ollama on the Mac]
+  litellm -- "prompts, answers, tokens (not alias load-test)" --> langfuse[Langfuse Cloud]
   assistant -- "read only (assistant_ro)" --> data
 
   subgraph obs[namespace observability]
