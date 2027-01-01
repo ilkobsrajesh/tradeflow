@@ -39,6 +39,8 @@ spec:
         policies:
           - { name: keep-errors, type: status_code, status_code: { status_codes: [ERROR] } }
           - { name: keep-slow, type: latency, latency: { threshold_ms: 500 } }
+          # Model calls can outlast decision_wait, so keep-slow would miss the slowest answers. Traffic is low: keep all.
+          - { name: keep-assistant, type: string_attribute, string_attribute: { key: service.name, values: [assistant] } }
           - { name: sample-normal, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
     exporters:
       otlp/tempo:
