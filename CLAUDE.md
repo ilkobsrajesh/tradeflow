@@ -29,9 +29,9 @@ Pin every version in versions.lock.yaml and verify it online. LiteLLM: official 
 - Label work Designed, Built or Measured. Numbers go in LEARNINGS.md.
 
 ## Current status
-- Month 1 built: platform, full order flow, SLOs with ntfy alerts, gateway resilience (Tempo outage retest passed, incident 6 closed), Milestone 1 write-up.
-- Month 2 started: margin-eod CronJob, Ollama qwen3:8b baseline (40.2 tokens/s), LLM gateway design note 09. Decision 2026-12-29 (PLAN.md): Docker stays at 14 GB; LiteLLM sends keep_alive 2m; re-measure memory under gateway traffic.
-- Next: deploy LiteLLM, then assistant v1. Still open: margin-eod missed its 18:00 run on 2026-12-28 (Mac asleep, 1 h start deadline); consumer scaling experiment (risk 1 to 4 pods).
+- Month 2, sprint M2 (docs/sprints/sprint-m2.md): steps 1 to 3 done on 2027-01-02. Gateway locked down and traced, assistant 0.3.0 with rule search (recall@5 1.0), Langfuse Cloud. Prompt in use: v1.1.
+- Next: step 4 (evals), baseline v1.1 against v2. Assistant key stays at 10 rpm, so pace eval runs; test the speed of alias deep before using it as judge.
+- Still open: 17.6 s first answer after a gateway restart (cause unknown); margin-eod missed-run fix; consumer scaling experiment (risk 1 to 4 pods).
 
 ## "Stop for the day"
 1. Update Current status (3 lines at most) and the node states in docs/PROGRESS.md.
