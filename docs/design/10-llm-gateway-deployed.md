@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|
 | One replica | Every AI feature stops during a restart | Accept in the lab |
 | No gateway metrics or SLO | Failures show only in traces and in the assistant's own metrics | Add with the assistant SLO |
-| Assistant key: 10 requests a minute | About 5 questions a minute (embed + chat) | Decide before the step 4 evals |
+| Assistant key: 10 requests a minute | About 5 questions a minute (embed + chat) | Decided 2027-01-02: stays at 10; eval runs are paced to fit |
 | One 17.6 s answer right after a gateway restart | 14 s passed before the model call; cause not proven, its trace was lost | Traces are now kept; check when it happens again |
 
 Interview line: "The gateway is the only way to a model: network policy enforces it, not agreement. Each app has its own key, a timed-out provider falls back to the next, and one trace ID links the request in Tempo to the prompt in Langfuse."
