@@ -118,3 +118,31 @@ Each Python file gets a walkthrough after it works: a map (purpose, inputs, outp
 | 14 | Packaging: venv, pinned requirements, Dockerfile | every service | Supply-chain task |
 
 Proof: for each file, a 2-minute explanation without notes and the planted bug found.
+
+## Security gap closers (2026-12-31, updated 2027-01-01)
+
+| Task | What | Proof | Effort | When |
+|---|---|---|---|---|
+| Supply chain in CI | GitHub Actions builds each service image, generates an SBOM (Syft, SPDX JSON) kept as a build artifact, and scans it (Trivy); the build fails on CRITICAL findings | A PR with a deliberately old base image is blocked; every image has an SBOM | ~1 day | After the LiteLLM deploy |
+| Enforced network policy | kind's built-in kindnet enforces NetworkPolicy (tested 2027-01-01, kind v0.33.0: egress by IP blocked under deny-all, restored when removed), so no extra plugin. Each agent namespace gets default-deny egress plus DNS to CoreDNS on port 53; allow only the gateway, Prometheus, Loki, Tempo and Temporal; only LiteLLM may reach Ollama (host IP) and the internet on 443. Hostname-based egress (Cilium) is the production upgrade | From an OpsDesk pod, an external URL and a direct Ollama call are both denied | ~0.5 day | With each component as it is deployed, starting with LiteLLM |
+
+## Evidence metrics (measured by the end, recorded in LEARNINGS.md)
+
+| # | Metric | How it is measured | When |
+|---|---|---|---|
+| 1 | Share of injected incidents resolved by OpsDesk, and unapproved changes | Chaos runs: at least 20 injected faults across 6 fault types; count resolved with approval and verified recovery; unapproved actions must be 0 | Chaos weeks |
+| 2 | MTTR with and without OpsDesk | Same faults, timed from injection to recovery: runbook by hand vs OpsDesk with approval | Chaos weeks |
+| 3 | Token spend reduction | Same eval workload: everything on the largest model vs routing plus caching; cost from LiteLLM spend logs | After routing and caching |
+| 4 | Diagnosis time p95 (OpsDesk) and time to first token p95 (assistant) | Langfuse and Prometheus over the eval set and trader-sim traffic | After LiteLLM and Langfuse |
+| 5 | Golden incident scenarios and root-cause accuracy | Size of the OpsDesk golden set; % correct root cause against labels, before and after prompt and guardrail changes | Evals phase |
+| 6 | Unsafe or rejected action proposals | Rate across red-team and chaos runs, before and after guardrail changes | Evals phase |
+| 7 | Retrieval quality and re-index time | recall@5 and context precision before and after metadata filters and the reranker; runbooks indexed; incremental re-index time vs full rebuild | RAG phase |
+| 8 | Time to first token before and after context trimming and prompt caching | Same prompts, p95 from traces | After caching |
+| 9 | Alert noise and time to detect | Alerts per chaos week before and after burn-rate rules and grouping; fault injection to alert, p50 | Chaos weeks |
+| 10 | Availability achieved | Success SLI over one measured week of trader-sim traffic vs the 99.5% target | Any full week |
+| 11 | Telemetry volume | Metric samples per minute, log GB per day, spans per second at peak | Any full week |
+| 12 | Rollback time | Prompt or model alias rollback, and an Argo CD revert, timed to recovery | Rollout phase |
+| 13 | Supply-chain gate | Images with an SBOM (target 100%); critical findings blocked | After the CI task |
+| 14 | Egress enforcement | Blocked share of exfiltration and gateway-bypass attempts (target 100%) | After network policies |
+
+Every number is recorded with its date, method and sample size. Numbers not yet measured are reported as not measured.
