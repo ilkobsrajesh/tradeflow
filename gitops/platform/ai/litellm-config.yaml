@@ -18,6 +18,9 @@ data:
         litellm_params: { model: groq/openai/gpt-oss-120b, api_key: os.environ/GROQ_API_KEY }
       - model_name: local
         litellm_params: { model: ollama_chat/qwen3:8b, api_base: "http://ollama.ai.svc.cluster.local:11434", keep_alive: "2m" }
+      # Grades eval answers. No fallbacks, so every grade in a run comes from one model.
+      - model_name: judge
+        litellm_params: { model: groq/openai/gpt-oss-120b, api_key: os.environ/GROQ_API_KEY, temperature: 0 }
       # Same model as local, but never sent to Langfuse. All load tests use this alias.
       - model_name: load-test
         litellm_params: { model: ollama_chat/qwen3:8b, api_base: "http://ollama.ai.svc.cluster.local:11434", keep_alive: "2m", no-log: true }

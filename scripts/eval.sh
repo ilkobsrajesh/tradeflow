@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="${1:?prompt version}"; PREFIX="${2:-}"
 pod() { kubectl --context kind-tradeflow -n ai exec -i deploy/evals -- "$@"; }
-COPYFILE_DISABLE=1 tar -C evals -cf - run.py assistant/golden.yaml assistant/rubric.md | pod sh -c 'rm -rf /tmp/evals && mkdir /tmp/evals && tar -C /tmp/evals -xf -'
+COPYFILE_DISABLE=1 tar -C evals -cf - run.py judge.py assistant/golden.yaml assistant/rubric.md | pod sh -c 'rm -rf /tmp/evals && mkdir /tmp/evals && tar -C /tmp/evals -xf -'
 pod python /tmp/evals/run.py "${VERSION}" ${PREFIX:+"${PREFIX}"}
 mkdir -p evals/results
 NAME="${VERSION}${PREFIX:+-partial}"

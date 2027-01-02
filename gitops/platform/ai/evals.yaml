@@ -1,0 +1,49 @@
+# Idle pod for scripts/eval.sh: holds the judge key and may reach the assistant, the gateway and Postgres (read only).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: evals, namespace: ai, labels: { app: evals } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: evals } }
+  template:
+    metadata: { labels: { app: evals, tradeflow/llm-client: "true" } }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: evals
+          image: tradeflow/evals:0.1.0
+          imagePullPolicy: Never
+          envFrom:
+            - secretRef: { name: llm-key-judge }  # LLM_API_KEY, alias judge only
+            - secretRef: { name: assistant-db }   # PGUSER, PGPASSWORD (read only)
+          env:
+            - { name: ASSISTANT_URL, value: "http://assistant.ai.svc.cluster.local:8080" }
+            - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
+            - { name: PGHOST, value: postgres.tradeflow.svc.cluster.local }
+            - { name: PGDATABASE, value: tradeflow }
+            - { name: PGSSLMODE, value: disable }
+          readinessProbe:
+            exec: { command: [python, -c, "import httpx, psycopg, yaml"] }
+            periodSeconds: 60
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: evals-egress, namespace: ai }
+spec:
+  podSelector: { matchLabels: { app: evals } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: litellm } } }]
+      ports: [{ protocol: TCP, port: 4000 }]
+    - to: [{ podSelector: { matchLabels: { app: assistant } } }]
+      ports: [{ protocol: TCP, port: 8080 }]
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: tradeflow } }
+          podSelector: { matchLabels: { app: postgres } }
+      ports: [{ protocol: TCP, port: 5432 }]

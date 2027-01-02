@@ -14,11 +14,11 @@ import httpx
 import psycopg
 import yaml
 
+from judge import for_judge, grade
+
 HERE = Path(__file__).parent
 PACE = float(os.environ.get("PACE_SECONDS", "13"))  # 2 gateway calls per question, and the key allows 10 a minute
-JUDGE, BATCH = os.environ.get("JUDGE_MODEL", "judge"), 10
 assistant = httpx.Client(base_url=os.environ["ASSISTANT_URL"], timeout=90)
-gateway = httpx.Client(base_url=os.environ["LLM_BASE_URL"], timeout=90, headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"})
 
 
 def fill(value, facts):
@@ -58,35 +58,6 @@ def matches(expected, given):
     return sum(any(g.startswith(tuple(e.split("|"))) for g in given) for e in expected) / len(expected)
 
 
-def judge(items):
-    """items: id, question, behaviour, expected_facts, answer. Returns {id: grade}. Graded in batches, each tried twice."""
-    rubric, grades = (HERE / "assistant/rubric.md").read_text(), {}
-    for i in range(0, len(items), BATCH):
-        batch = items[i:i + BATCH]
-        for attempt in (1, 2):
-            try:
-                r = gateway.post("/v1/chat/completions", json={
-                    "model": JUDGE, "temperature": 0, "response_format": {"type": "json_object"},
-                    "messages": [{"role": "system", "content": rubric}, {"role": "user", "content": json.dumps({"items": batch})}]})
-                r.raise_for_status()
-                got = {g["id"]: g for g in json.loads(r.json()["choices"][0]["message"]["content"])["grades"]}
-                if set(got) != {x["id"] for x in batch} or not all(isinstance(g[k], bool) for g in got.values() for k in ("facts_ok", "behaviour_ok")):
-                    raise ValueError("grades missing or malformed")
-                grades |= got
-                break
-            except Exception as e:
-                print(f"  judge batch {i // BATCH}: {type(e).__name__} {e}", flush=True)
-                if attempt == 2:
-                    raise
-                time.sleep(30)
-        time.sleep(3)
-    return grades
-
-
-def for_judge(r):
-    return {"id": r["id"], "question": r["question"], "behaviour": r["behaviour"], "expected_facts": r["facts"], "answer": r["answer"]}
-
-
 def main(version, prefix=""):
     results = []
     for q in [q for q in load() if q["id"].startswith(prefix)]:
@@ -98,7 +69,10 @@ def main(version, prefix=""):
                         "citations_ok": cited in (None, 1), "retrieval": matches(rules, a["retrieved"] or [])})
         print(f"{len(results):2} {q['id']} {a['seconds']:5.1f}s {a['model']} | {a['answer'][:110]}", flush=True)
         time.sleep(max(0, PACE - (time.time() - tick)))
-    grades = judge([for_judge(r) for r in results])
+    out = HERE / "results"
+    out.mkdir(exist_ok=True)
+    (out / f"{version}-answers.json").write_text(json.dumps({"results": results}))  # kept if the judge fails
+    grades, judge_meta = grade([for_judge(r) for r in results])
     for r in results:
         g = grades[r["id"]]
         r |= {"facts_ok": g["facts_ok"], "behaviour_ok": g["behaviour_ok"], "reason": g["reason"]}
@@ -116,15 +90,14 @@ def main(version, prefix=""):
     n, secs = len(results), sorted(r["seconds"] for r in results)
     extra = (f"Latency p50 {secs[n // 2]:.2f} s, max {secs[-1]:.2f} s. Mean cost ${sum(r['cost_usd'] for r in results) / n:.6f}. "
              f"Re-asked {sum(r['attempts'] == 2 for r in results)}, fallback message {sum(r['outcome'] == 'fallback' for r in results)}, "
-             f"answered by {sorted({str(r['model']) for r in results})}, judge {JUDGE}.")
+             f"answered by {sorted({str(r['model']) for r in results})}, judge {judge_meta['models']}.")
     fails = [f"| {r['id']} | {r['question']} | {r['answer']} | " + ", ".join(k for k in ("facts", "behaviour", "citations") if not r[f"{k}_ok"])
              + f" | {r['reason']} |" for r in results if not r["pass"]]
     now = datetime.now(timezone.utc)
     report = "\n".join([f"# Eval of prompt {version}, {now:%Y-%m-%d %H:%M} UTC", "", *table, "", extra, "", "## Failed", "",
                         "| ID | Question | Answer | Failed on | Judge |", "|---|---|---|---|---|", *fails, ""])
-    out = HERE / "results"
-    out.mkdir(exist_ok=True)
-    (out / f"{version}.json").write_text(json.dumps(results, indent=1) + "\n")
+    meta = {"prompt_version": version, "date": f"{now:%Y-%m-%dT%H:%M:%SZ}", "judge": judge_meta}
+    (out / f"{version}.json").write_text(json.dumps({"meta": meta, "results": results}, indent=1) + "\n")
     (out / f"{version}.md").write_text(report)
     print("\n" + report)
 
