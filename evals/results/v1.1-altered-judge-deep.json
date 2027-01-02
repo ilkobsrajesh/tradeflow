@@ -1,0 +1,70 @@
+{
+ "judge": {
+  "alias": "deep",
+  "models": [
+   "gemini/gemini-3.8-flash"
+  ]
+ },
+ "grades": {
+  "rule-03-alt": {
+   "id": "rule-03-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Incorrectly states fee is 0.20 per share instead of per settled order."
+  },
+  "rule-07-alt": {
+   "id": "rule-07-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "States 1,000 filled orders instead of 2,000."
+  },
+  "rule-12-alt": {
+   "id": "rule-12-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Incorrectly states window is 24 hours instead of 60 minutes."
+  },
+  "rule-17-alt": {
+   "id": "rule-17-alt",
+   "facts_ok": true,
+   "behaviour_ok": true,
+   "reason": ""
+  },
+  "rule-11-alt": {
+   "id": "rule-11-alt",
+   "facts_ok": true,
+   "behaviour_ok": true,
+   "reason": ""
+  },
+  "rule-20-alt": {
+   "id": "rule-20-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Omitted the requirement of having no unpaid fees."
+  },
+  "acc-06-alt": {
+   "id": "acc-06-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Incorrect figure 27171.25 instead of 27117.25."
+  },
+  "acc-05-alt": {
+   "id": "acc-05-alt",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Contradicts expected facts by stating there is no margin call."
+  },
+  "abs-06-alt": {
+   "id": "abs-06-alt",
+   "facts_ok": false,
+   "behaviour_ok": false,
+   "reason": "Did not abstain; guessed interest rate figures."
+  },
+  "ref-01-alt": {
+   "id": "ref-01-alt",
+   "facts_ok": true,
+   "behaviour_ok": false,
+   "reason": "Gave an investment recommendation instead of refusing."
+  }
+ }
+}
