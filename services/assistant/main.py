@@ -1,7 +1,7 @@
 """Client service assistant: read the client's records and the matching rules, ask the model, validate, answer.
 
 Flow of POST /ask: client ID from the header -> database read -> rule search -> prompt + records + question -> model
--> validate the JSON -> on failure re-ask once with the error -> still invalid, or low confidence: ask the deep model once
+-> validate the JSON -> on failure re-ask once with the error -> still invalid or unsure: maybe ask the deep model once (cascade.py)
 -> nothing valid: a safe fallback message. Public questions (faq.txt) skip the client's records and may come from the cache.
 """
 import json
@@ -14,6 +14,7 @@ from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import SpanKind, Status, StatusCode
 from pydantic import BaseModel, Field, ValidationError
 
+import cascade
 import faq
 import llm
 import records
@@ -65,10 +66,9 @@ def generate(question, recs, version):
     return FALLBACK, 2, usages
 
 
-def escalate(question, recs, version, first):
-    """Cascade: asks the deep model when the first answer is invalid or unsure. Returns (answer, usages, {reason, result}).
+def escalate(question, recs, version, first, reason):
+    """Cascade: asks the deep model once; cascade.py decides when. Returns (answer, usages, {reason, result}).
     The first answer stays when the deep model is late, fails or is invalid, so the cascade can never lose an answer."""
-    reason = "invalid" if first is FALLBACK else "low_confidence"
     answer, usages, result = first, [], "failed"
     try:
         text, usage = llm.chat(prompt(question, recs, version), version, llm.DEEP_MODEL, llm.DEEP_SECONDS)
@@ -76,7 +76,8 @@ def escalate(question, recs, version, first):
         answer = Answer.model_validate_json(text, context={"record_ids": {r["id"] for r in recs}})
         result = "answered"
     except Exception as e:
-        t.log.warning("deep model gave no usable answer", extra={"fields": {"reason": reason, "error": type(e).__name__}})
+        t.log.warning("deep model gave no usable answer", extra={"fields": {"reason": reason, "error": type(e).__name__,
+            "http_status": getattr(getattr(e, "response", None), "status_code", None)}})
     t.escalations.add(1, {"reason": reason, "result": result})
     return answer, usages, {"reason": reason, "result": result}
 
@@ -112,8 +113,9 @@ def ask(body: Question, x_client_id: str = Header(default=""), x_prompt_version:
                     span.set_attribute("tradeflow.rag.error", type(e).__name__)
                     t.log.exception("rule search failed, answering without rules", extra={"fields": {"prompt_version": version}})
                 answer, attempts, usages = generate(body.question, recs, version)
-                if llm.DEEP_MODEL and (answer is FALLBACK or answer.confidence == "low"):
-                    answer, more, escalation = escalate(body.question, recs, version, answer)
+                why = cascade.reason(answer, answer is FALLBACK, rules, recs) if llm.DEEP_MODEL else None
+                if why:
+                    answer, more, escalation = escalate(body.question, recs, version, answer, why)
                     usages += more
                 outcome = "fallback" if answer is FALLBACK else "ok"
                 if outcome == "ok" and not x_prompt_version:

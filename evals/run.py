@@ -65,7 +65,7 @@ def main(version, prefix=""):
         a = ask(q, version)
         cited, rules = matches(q["sources"], a["sources"]), [s for s in q["sources"] if s.startswith("rule:")]
         results.append({**q, **{k: a[k] for k in ("answer", "confidence", "outcome", "attempts", "prompt_version", "model", "fallbacks",
-                        "input_tokens", "output_tokens", "cost_usd", "trace_id", "retrieved", "seconds", "tries")}, "cited": a["sources"],
+                        "input_tokens", "output_tokens", "cost_usd", "trace_id", "retrieved", "escalation", "seconds", "tries")}, "cited": a["sources"],
                         "citations_ok": cited in (None, 1), "retrieval": matches(rules, a["retrieved"] or [])})
         print(f"{len(results):2} {q['id']} {a['seconds']:5.1f}s {a['model']} | {a['answer'][:110]}", flush=True)
         time.sleep(max(0, PACE - (time.time() - tick)))
