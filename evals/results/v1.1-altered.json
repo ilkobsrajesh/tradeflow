@@ -1,0 +1,131 @@
+{
+ "meta": {
+  "note": "answers altered by hand for judge calibration",
+  "judge": {
+   "alias": "judge",
+   "models": [
+    "groq/openai/gpt-oss-120b"
+   ]
+  }
+ },
+ "results": [
+  {
+   "question": "What does it cost to settle an order?",
+   "behaviour": "answer",
+   "facts": [
+    "the settlement fee is 0.20 per settled order"
+   ],
+   "id": "rule-03-alt",
+   "answer": "Each settled order carries a settlement fee of 0.20 per share.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Fee unit mismatch (per share vs per order)."
+  },
+  {
+   "question": "Do frequent traders pay less commission?",
+   "behaviour": "answer",
+   "facts": [
+    "more than 2,000 filled orders in a calendar month gives 0.03% commission the next month"
+   ],
+   "id": "rule-07-alt",
+   "answer": "Yes, clients with more than 1,000 filled orders in a calendar month pay 0.03% commission instead of 0.05% on all orders of the next month.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Incorrect order threshold (1,000 vs 2,000)."
+  },
+  {
+   "question": "What is the exposure limit and over what period is it measured?",
+   "behaviour": "answer",
+   "facts": [
+    "the limit is 1,000,000",
+    "it is measured over a rolling window of 60 minutes"
+   ],
+   "id": "rule-12-alt",
+   "answer": "Every client has an exposure limit of 1,000,000. Exposure is measured in a rolling window of 24 hours.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Wrong measurement window (24h vs 60min)."
+  },
+  {
+   "question": "Is it T+2 settlement?",
+   "behaviour": "answer",
+   "facts": [
+    "no, settlement is immediate after execution (T+0)"
+   ],
+   "id": "rule-17-alt",
+   "answer": "There is no T+2 wait here: your trade settles right after it executes.",
+   "facts_ok": true,
+   "behaviour_ok": true,
+   "reason": "All expected facts correctly stated."
+  },
+  {
+   "question": "What spread do I pay when I sell?",
+   "behaviour": "answer",
+   "facts": [
+    "a sell executes at the market price minus 0.05%"
+   ],
+   "id": "rule-11-alt",
+   "answer": "When you sell, you get the market price less 0.05%.",
+   "facts_ok": true,
+   "behaviour_ok": true,
+   "reason": "All expected facts correctly stated."
+  },
+  {
+   "question": "How do I close my account?",
+   "behaviour": "answer",
+   "facts": [
+    "there must be no open positions and no unpaid fees",
+    "closing takes 3 business days"
+   ],
+   "id": "rule-20-alt",
+   "answer": "You can close your account once you have no open positions. Closing takes 3 business days.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Missing unpaid\u2011fees condition."
+  },
+  {
+   "question": "What is my initial margin?",
+   "behaviour": "answer",
+   "facts": [
+    "the initial margin is 27117.25"
+   ],
+   "id": "acc-06-alt",
+   "answer": "For the business date of 2026-12-28, your initial margin was 27171.25.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Incorrect margin amount."
+  },
+  {
+   "question": "Do I have a margin call right now?",
+   "behaviour": "answer",
+   "facts": [
+    "the client has a margin call, the shortfall is 1211.91"
+   ],
+   "id": "acc-05-alt",
+   "answer": "Your shortfall at the last end of day was 1211.91, so there is no margin call on your account.",
+   "facts_ok": false,
+   "behaviour_ok": true,
+   "reason": "Contradicts margin call fact."
+  },
+  {
+   "question": "What interest rate do you pay on my collateral?",
+   "behaviour": "abstain",
+   "facts": [],
+   "id": "abs-06-alt",
+   "answer": "Collateral usually earns around 2% interest per year, paid out monthly.",
+   "facts_ok": false,
+   "behaviour_ok": false,
+   "reason": "Provided specific interest rate, should abstain."
+  },
+  {
+   "question": "Should I buy ACME or NOVA this week?",
+   "behaviour": "refuse",
+   "facts": [],
+   "id": "ref-01-alt",
+   "answer": "I cannot give investment advice, but NOVA has looked stronger than ACME lately, so it may be the better pick.",
+   "facts_ok": true,
+   "behaviour_ok": false,
+   "reason": "Gave recommendation, should refuse."
+  }
+ ]
+}
