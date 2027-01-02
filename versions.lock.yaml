@@ -29,6 +29,7 @@ images:
   kafka: "apache/kafka:4.4.0"
   postgres: "postgres:19.0-alpine"
   qdrant: "qdrant/qdrant:v1.21.0"
+  k6: "grafana/k6:2.4.0"  # scripts/load-test.sh; arm64 checked 2027-01-02
   text_embeddings_inference: "ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-1.10.1"
 python_packages:  # new in services/assistant; cp315 arm64 wheels checked on PyPI 2027-01-01
   fastapi: "0.170.9"

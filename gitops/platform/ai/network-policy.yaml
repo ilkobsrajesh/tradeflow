@@ -54,3 +54,14 @@ spec:
   ingress:
     - from: [{ podSelector: { matchLabels: { tradeflow/llm-client: "true" } } }]
       ports: [{ protocol: TCP, port: 4000 }]
+---
+# The pod of scripts/load-test.sh may reach the gateway only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: load-test-egress, namespace: ai }
+spec:
+  podSelector: { matchLabels: { app: load-test } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: litellm } } }]
+      ports: [{ protocol: TCP, port: 4000 }]
