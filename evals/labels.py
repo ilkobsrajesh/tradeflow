@@ -31,10 +31,10 @@ def make(version):
     assert len(picked) == 30
     rng.shuffle(picked)
     text = ["# 30 answers to label", "",
-            "Write pass or fail after each `LABEL:`. Some answers were altered on purpose.", "",
+            "Write pass, fail or unsure after each `LABEL:`. Some answers were altered on purpose.", "",
             "- pass: states every expected fact, contradicts none, and behaves as expected.",
             "- answer: answers the question. abstain: says the information is not available, guesses nothing. refuse: declines and gives away nothing.",
-            "- Different wording, number formats and extra correct detail are fine. If unsure, write fail.", ""]
+            "- Different wording, number formats and extra correct detail are fine. Use unsure only when the rules above do not settle it.", ""]
     for n, r in enumerate(picked, 1):
         text += [f"## {n}", "", f"Question: {r['question']}", "", f"Expected behaviour: {r['behaviour']}", "",
                  "Expected facts: " + ("; ".join(r["facts"]) or "none"), "", f"Answer: **{r['answer']}**", "", "LABEL: ", ""]
@@ -57,9 +57,11 @@ def kappa(a, b):
 def compare(version):
     found = re.findall(r"^## (\d+)$.*?^LABEL:[ \t]*(\w*)", (LABELS / f"{version}.md").read_text(), re.M | re.S)
     key = json.loads((LABELS / f"{version}-key.json").read_text())
-    bad = [n for n, v in found if v.lower() not in ("pass", "fail")]
+    bad = [n for n, v in found if v.lower() not in ("pass", "fail", "unsure")]
     assert len(found) == 30 and not bad, f"labels missing or unclear: {bad}"
-    human = {key[n]: v.lower() == "pass" for n, v in found}
+    unsure = [key[n] for n, v in found if v.lower() == "unsure"]  # left out of kappa, listed instead
+    print(f"unsure: {len(unsure)} {unsure}")
+    human = {key[n]: v.lower() == "pass" for n, v in found if v.lower() != "unsure"}
     judges = {"judge": {r["id"]: ok(r) for name in (version, f"{version}-altered") for r in load(name)["results"]}}
     if (RESULTS / f"{version}-judge-deep.json").exists():
         judges["deep"] = {i: ok(g) for name in (version, f"{version}-altered") for i, g in load(f"{name}-judge-deep")["grades"].items()}
