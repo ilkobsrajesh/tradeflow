@@ -3,7 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY *.py ./
+COPY *.py faq.txt ./
 # "prompts" is a named build context: prompts/assistant/ at the repo root (see scripts/build.sh)
 COPY --from=prompts . prompts/
 USER 1000

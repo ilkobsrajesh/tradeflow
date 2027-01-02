@@ -1,0 +1,22 @@
+# Public questions: the same answer for every client. They are answered from the published rules only, without client records,
+# so their answers may be cached. Never add a question whose answer depends on the client.
+How much commission do you charge?
+What is the most commission I can pay on one order?
+What does it cost to settle an order?
+Will you charge me if I don't trade for two years?
+When are my fees collected?
+I want to dispute a fee. What is the deadline?
+Do frequent traders pay less commission?
+Which symbols can I trade?
+Is the price on my order guaranteed?
+Can I cancel an order I placed a minute ago?
+What spread do I pay when I sell?
+What is the exposure limit and over what period is it measured?
+Can I get a higher exposure limit, and how long does that take?
+How do you calculate initial margin?
+What happens to my collateral when my positions lose value?
+What happens if I miss a margin call?
+Is it T+2 settlement?
+Do I get anything if you settle my trade days late?
+When can I reach client service?
+How do I close my account?

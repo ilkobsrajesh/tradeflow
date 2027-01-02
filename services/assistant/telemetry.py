@@ -34,6 +34,9 @@ latency = meter.create_histogram("tradeflow.assistant.latency", unit="s", descri
 tokens = meter.create_histogram("tradeflow.assistant.conversation.tokens", description="Input and output tokens per conversation")
 cost = meter.create_histogram("tradeflow.assistant.conversation.cost", description="List-price USD per conversation")
 
+faq_cache = meter.create_counter("tradeflow.assistant.faq.cache", description="Public questions, by cache result: hit or miss")
+escalations = meter.create_counter("tradeflow.assistant.escalations", description="Questions sent to the deep model, by reason and result")
+
 
 class JsonFormatter(logging.Formatter):
     def format(self, record):

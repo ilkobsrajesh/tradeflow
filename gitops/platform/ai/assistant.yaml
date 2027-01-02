@@ -11,7 +11,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: assistant
-          image: tradeflow/assistant:0.5.0
+          image: tradeflow/assistant:0.6.0
           imagePullPolicy: Never
           ports: [{ name: http, containerPort: 8080 }]
           envFrom:
@@ -20,6 +20,8 @@ spec:
           env:
             - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
             - { name: LLM_MODEL, value: assistant }
+            - { name: LLM_DEEP_MODEL, value: deep }  # cascade for invalid or low-confidence answers; empty switches it off
+            - { name: FAQ_CACHE_SECONDS, value: "3600" }
             - { name: PROMPT_VERSION, value: v1.1 }  # used only when flagd does not answer; see flagd-releases.yaml
             - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
             - { name: RERANK_URL, value: "http://reranker.ai.svc.cluster.local:8080" }
