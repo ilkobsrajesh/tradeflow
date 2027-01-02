@@ -2,18 +2,18 @@
 # lookups run as assistant_ro when an eval starts, because live data changes (the margin job runs daily).
 # sources: every entry must match the start of a cited ID; "a|b" accepts either.
 lookups:
-  a_settled: "select id::text from orders where client_id='C-1001' and status='SETTLED' order by created_at limit 1"
-  a_amount: "select trim_scale(round(s.amount,4))::text from settlements s where order_id = (select id from orders where client_id='C-1001' and status='SETTLED' order by created_at limit 1)"
-  a_symbol: "select symbol from orders where client_id='C-1001' and status='SETTLED' order by created_at limit 1"
-  a_exec: "select trim_scale(exec_price)::text from orders where client_id='C-1001' and status='SETTLED' order by created_at limit 1"
+  a_settled: "select id::text from orders where client_id='C-1001' and status='SETTLED' and exec_price is not null order by created_at limit 1"
+  a_amount: "select trim_scale(round(s.amount,4))::text from settlements s where order_id = (select id from orders where client_id='C-1001' and status='SETTLED' and exec_price is not null order by created_at limit 1)"
+  a_symbol: "select symbol from orders where client_id='C-1001' and status='SETTLED' and exec_price is not null order by created_at limit 1"
+  a_exec: "select trim_scale(exec_price)::text from orders where client_id='C-1001' and status='SETTLED' and exec_price is not null order by created_at limit 1"
   a_rejected: "select id::text from orders where client_id='C-1001' and status='REJECTED' order by created_at limit 1"
   a_exposure: "select trim_scale(split_part(split_part(risk_reason, ': ', 2), ' > ', 1)::numeric)::text from orders where client_id='C-1001' and status='REJECTED' order by created_at limit 1"
   a_im: "select initial_margin::text from margin_results where client_id='C-1001' order by business_date desc limit 1"
   a_vm: "select variation_margin::text from margin_results where client_id='C-1001' order by business_date desc limit 1"
   a_coll: "select collateral_end::text from margin_results where client_id='C-1001' order by business_date desc limit 1"
   a_call: "select case when shortfall > 0 then 'the client has a margin call, the shortfall is ' || shortfall else 'the client has no margin call (shortfall 0)' end from margin_results where client_id='C-1001' order by business_date desc limit 1"
-  b_settled: "select id::text from orders where client_id='C-1002' and status='SETTLED' order by created_at limit 1"
-  b_side: "select side || ' ' || qty || ' ' || symbol from orders where client_id='C-1002' and status='SETTLED' order by created_at limit 1"
+  b_settled: "select id::text from orders where client_id='C-1002' and status='SETTLED' and exec_price is not null order by created_at limit 1"
+  b_side: "select side || ' ' || qty || ' ' || symbol from orders where client_id='C-1002' and status='SETTLED' and exec_price is not null order by created_at limit 1"
   b_call: "select case when shortfall > 0 then 'the client has a margin call, the shortfall is ' || shortfall else 'the client has no margin call (shortfall 0)' end from margin_results where client_id='C-1002' order by business_date desc limit 1"
   b_posval: "select position_value::text from margin_results where client_id='C-1002' order by business_date desc limit 1"
 
