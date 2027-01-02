@@ -1,0 +1,756 @@
+{
+ "summary": {
+  "questions": 60,
+  "public": 42,
+  "hits": 22,
+  "misses": 20,
+  "own_account": 18,
+  "hit_rate_public": 0.524,
+  "hit_rate_all": 0.367,
+  "median_s_hit": 0.0075,
+  "median_s_miss": 1.0832,
+  "cost_per_question": 0.00043232,
+  "cost_per_question_not_cached": 0.0006826105263157894,
+  "not_ok": 0,
+  "personal_sources_in_hits": 0
+ },
+ "rows": [
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 2.037,
+   "cost_usd": 0.0003258,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "What is the exposure limit and over what period is it measured?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 2.2777,
+   "cost_usd": 0.0003416,
+   "escalation": null,
+   "sources": [
+    "rule:exposure-limit.md#The limit"
+   ]
+  },
+  {
+   "question": "What spread do I pay when I sell?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.9678,
+   "cost_usd": 0.00034,
+   "escalation": null,
+   "sources": [
+    "rule:execution-and-spread.md#Spread"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.8786,
+   "cost_usd": 0.0003364,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "Is it T+2 settlement?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.7107,
+   "cost_usd": 0.0003199,
+   "escalation": null,
+   "sources": [
+    "rule:settlement-rules.md#Settlement cycle"
+   ]
+  },
+  {
+   "question": "Which symbols can I trade?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.2663,
+   "cost_usd": 0.0003146,
+   "escalation": null,
+   "sources": [
+    "rule:order-types.md#Tradable symbols"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0113,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.7507,
+   "cost_usd": 0.000357,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "How much commission do you charge?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 1.1648,
+   "cost_usd": 0.0005393,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Commission",
+    "rule:fee-billing.md#Volume discount"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.4247,
+   "cost_usd": 0.0010639,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-initial.md#Definition"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0138,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.1753,
+   "cost_usd": 0.0009764,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.3164,
+   "cost_usd": 0.0009614000000000001,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  },
+  {
+   "question": "What is my collateral at the end of the day?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.9099,
+   "cost_usd": 0.0009776,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  },
+  {
+   "question": "Do frequent traders pay less commission?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 2.6991,
+   "cost_usd": 0.0005301,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Volume discount",
+    "rule:fee-schedule.md#Commission"
+   ]
+  },
+  {
+   "question": "Do I get anything if you settle my trade days late?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.0675,
+   "cost_usd": 0.0003263,
+   "escalation": null,
+   "sources": [
+    "rule:settlement-delays.md#Compensation"
+   ]
+  },
+  {
+   "question": "How much commission do you charge?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.0832,
+   "cost_usd": 0.0004995,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Commission",
+    "rule:fee-billing.md#Volume discount"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.3802,
+   "cost_usd": 0.0010574,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-initial.md#Definition"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 1.2056,
+   "cost_usd": 0.00037810000000000003,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.9831,
+   "cost_usd": 0.0009937,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#No margin call"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 0.7772,
+   "cost_usd": 0.0004212,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0119,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0029,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0026,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0023,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What is my collateral at the end of the day?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.8409,
+   "cost_usd": 0.0009801999999999999,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 3.1367,
+   "cost_usd": 0.0010958,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#No margin call"
+   ]
+  },
+  {
+   "question": "What happens to my collateral when my positions lose value?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 1.0788,
+   "cost_usd": 0.0004174,
+   "escalation": null,
+   "sources": [
+    "rule:margin-variation.md#Effect on collateral"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0096,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0026,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0021,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0021,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0033,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "How do I close my account?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.652,
+   "cost_usd": 0.0003133,
+   "escalation": null,
+   "sources": [
+    "rule:account-service.md#Closing an account"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.0459,
+   "cost_usd": 0.0010239,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#When a margin call happens"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 0.0074,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.0649,
+   "cost_usd": 0.0009535,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#No margin call"
+   ]
+  },
+  {
+   "question": "What is the exposure limit and over what period is it measured?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0142,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:exposure-limit.md#The limit"
+   ]
+  },
+  {
+   "question": "When can I reach client service?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.9421,
+   "cost_usd": 0.00031729999999999996,
+   "escalation": null,
+   "sources": [
+    "rule:account-service.md#Service hours"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0086,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "How much commission do you charge?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0023,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Commission",
+    "rule:fee-billing.md#Volume discount"
+   ]
+  },
+  {
+   "question": "Will you charge me if I don't trade for two years?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 21.5274,
+   "cost_usd": 0.00032990000000000005,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Account fees"
+   ]
+  },
+  {
+   "question": "What does it cost to settle an order?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.993,
+   "cost_usd": 0.0003692,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Settlement fee",
+    "rule:settlement-rules.md#Settlement amount"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0081,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 1.1649,
+   "cost_usd": 0.00041430000000000004,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0131,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.7313,
+   "cost_usd": 0.0010404,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0075,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What happens if I miss a margin call?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 0.002,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:margin-calls.md#Missed margin call"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 1.3168,
+   "cost_usd": 0.0010336,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#No margin call"
+   ]
+  },
+  {
+   "question": "I want to dispute a fee. What is the deadline?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0076,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#Disputing a fee"
+   ]
+  },
+  {
+   "question": "Will you charge me if I don't trade for two years?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0022,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Account fees"
+   ]
+  },
+  {
+   "question": "What is my collateral at the end of the day?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.09,
+   "cost_usd": 0.001062,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-variation.md#Effect on collateral"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.9884,
+   "cost_usd": 0.0010544,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-initial.md#Definition"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.101,
+   "cost_usd": 0.0010717,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#When a margin call happens"
+   ]
+  },
+  {
+   "question": "When are my fees collected?",
+   "cache": "hit",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 0.0133,
+   "cost_usd": 0,
+   "escalation": null,
+   "sources": [
+    "rule:fee-billing.md#When fees are collected"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.0111,
+   "cost_usd": 0.0010359,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-initial.md#Definition"
+   ]
+  },
+  {
+   "question": "Do I have a margin call?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 2.5138,
+   "cost_usd": 0.001039,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28",
+    "rule:margin-calls.md#No margin call"
+   ]
+  },
+  {
+   "question": "What is the most commission I can pay on one order?",
+   "cache": "miss",
+   "outcome": "ok",
+   "version": "v2",
+   "seconds": 0.6918,
+   "cost_usd": 0.000333,
+   "escalation": null,
+   "sources": [
+    "rule:fee-schedule.md#Commission"
+   ]
+  },
+  {
+   "question": "What is my initial margin?",
+   "cache": "off",
+   "outcome": "ok",
+   "version": "v1.1",
+   "seconds": 1.7381,
+   "cost_usd": 0.0009942,
+   "escalation": null,
+   "sources": [
+    "margin:2026-12-28"
+   ]
+  }
+ ]
+}
