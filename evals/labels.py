@@ -63,8 +63,9 @@ def compare(version):
     print(f"unsure: {len(unsure)} {unsure}")
     human = {key[n]: v.lower() == "pass" for n, v in found if v.lower() != "unsure"}
     judges = {"judge": {r["id"]: ok(r) for name in (version, f"{version}-altered") for r in load(name)["results"]}}
-    if (RESULTS / f"{version}-judge-deep.json").exists():
-        judges["deep"] = {i: ok(g) for name in (version, f"{version}-altered") for i, g in load(f"{name}-judge-deep")["grades"].items()}
+    files = [RESULTS / f"{name}-judge-deep.json" for name in (version, f"{version}-altered")]
+    if deep := {i: ok(g) for f in files if f.exists() and f.stat().st_size for i, g in json.loads(f.read_text())["grades"].items()}:
+        judges["deep"] = deep  # may cover fewer answers; n below shows how many
     for name, grades in judges.items():
         ids = [i for i in human if i in grades]
         h, j = [human[i] for i in ids], [grades[i] for i in ids]
