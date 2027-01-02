@@ -20,7 +20,7 @@ spec:
           env:
             - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
             - { name: LLM_MODEL, value: assistant }
-            - { name: LLM_DEEP_MODEL, value: deep }  # cascade, rules in cascade.py; empty switches it off
+            - { name: LLM_DEEP_MODEL, value: groq-fallback }  # second model of the cascade (cascade.py); deep allows only 20 requests a day; empty switches it off
             - { name: FAQ_CACHE_SECONDS, value: "3600" }
             - { name: PROMPT_VERSION, value: v1.1 }  # used only when flagd does not answer; see flagd-releases.yaml
             - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
