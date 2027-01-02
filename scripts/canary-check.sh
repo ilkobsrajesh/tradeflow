@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Check the split of the flag assistant-prompt: 2000 flag reads, then real questions read back from Tempo.
 #   scripts/canary-check.sh [questions]   default 40, one every 13 s because of the gateway key limit (about 9 minutes)
+#   IDS_FILE=ids.txt scripts/canary-check.sh   only read these traces again (lines: trace_id version outcome)
 set -euo pipefail
 N="${1:-40}"
 K() { kubectl --context kind-tradeflow "$@"; }
+if [[ -n "${IDS_FILE:-}" ]]; then IDS="$(cat "${IDS_FILE}")"; else
 K -n ai exec -i deploy/assistant -- env OTEL_SDK_DISABLED=true python -c '
 import collections, release
 print("2000 flag reads:", dict(collections.Counter(release.pick() for _ in range(2000))))'
@@ -18,10 +20,16 @@ for i in range(int(sys.argv[1])):
     time.sleep(max(0, 13 - (time.time() - t)))
 PY
 )"
+echo "${IDS}" > "${TMPDIR:-/tmp}/canary-ids.txt"  # kept, so a failed read does not cost another run
 sleep 30  # the collector decides after 10 s, then Tempo stores the trace
+fi
 echo "${IDS}" | while read -r id version outcome; do
-  K get --raw "/api/v1/namespaces/observability/services/tempo:3200/proxy/api/traces/${id}" </dev/null 2>/dev/null \
-    | python3 -c '
+  BODY=""
+  for _ in 1 2 3; do  # a missing trace is counted below, it must not end the script
+    BODY="$(K get --raw "/api/v1/namespaces/observability/services/tempo:3200/proxy/api/traces/${id}" </dev/null 2>/dev/null)" && break
+    sleep 2
+  done
+  printf '%s' "${BODY}" | python3 -c '
 import json, sys
 try: d = json.load(sys.stdin)
 except ValueError: print("missing"); sys.exit()

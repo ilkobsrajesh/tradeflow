@@ -36,6 +36,7 @@ python_packages:  # new in services/assistant; cp315 arm64 wheels checked on PyP
   pydantic: "2.14.4"
   httpx: "0.29.0"
   psycopg_pool: "3.3.4"
+  pyyaml: "6.0.5"  # services/evals
 models:
   embeddings: "ollama embeddinggemma:300m (id 85462619ee72, 768 dimensions)"
   reranker: "cross-encoder/ms-marco-MiniLM-L6-v2 (served by TEI, CPU)"

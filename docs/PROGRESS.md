@@ -32,9 +32,9 @@ flowchart LR
   classDef doing fill:#f9a825,color:#000
   classDef next fill:#9e9e9e,color:#fff
   classDef blocked fill:#c62828,color:#fff
-  class A,B,C,D,E,F,G,H,I,J,L0,L,M done
+  class A,B,C,D,E,F,G,H,I,J,L0,L,M,N done
   class K doing
-  class N,O,P,Q,R,S,T,U,V,W,X,Y,Z next
+  class O,P,Q,R,S,T,U,V,W,X,Y,Z next
 ```
 
 | Item | State | Evidence |
@@ -52,3 +52,4 @@ flowchart LR
 | Margin end-of-day job | Built | 44 clients, 6 margin calls, 0.66 s; rerun identical; failure alert reached phone (Measured); manual runs only, first scheduled run missed 2026-12-28 |
 | Gateway and assistant v1 | Built | Ollama qwen3:8b baseline 40.2 tokens/s (Measured); LiteLLM gateway and assistant v1 deployed: p50 3.63 s, p95 4.89 s, 0 leaks in 5 cross-client questions (Measured); ingress policy and traces to Tempo and Langfuse (Measured) |
 | RAG | Built | Ollama embeddings, Qdrant hybrid search, reranker; recall@5 1.0 on 30 questions, retrieval p95 0.158 s (Measured); Langfuse Cloud through LiteLLM, load tests excluded (Measured) |
+| Evals and prompt releases | Built | 50-question golden set, LLM judge (kappa 1.00, n=29, easy cases); v1.1 and v2 both 92% over 2 runs; canary 10% v2 through flagd, version visible in traces (Measured) |

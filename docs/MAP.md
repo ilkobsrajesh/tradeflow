@@ -72,6 +72,9 @@ Paths are under `gitops/platform/` unless shown otherwise. After a change: commi
 | Rule search, similarity threshold | `services/assistant/retrieval.py`, `RAG_MIN_SIMILARITY` in `ai/assistant.yaml` |
 | Qdrant; reranker model | `ai/qdrant.yaml`; `ai/reranker.yaml` |
 | Gateway keys (secrets in ai) | `llm-key-assistant`: aliases assistant, embed; `llm-key-ingest`: alias embed |
+| Eval questions; judge rubric; runner | `evals/assistant/golden.yaml`; `evals/assistant/rubric.md`; `evals/run.py`, `evals/judge.py` (start with `scripts/eval.sh <version>`) |
+| Eval pod, its network policy | `services/evals/`, `ai/evals.yaml` (key: secret `llm-key-judge`, alias judge) |
+| Share of requests per prompt version (canary) | `tradeflow-services/flagd-releases.yaml`, then raise `tradeflow/releases-version` in `flagd.yaml`; check with `scripts/canary-check.sh` |
 | Model aliases, fallbacks, timeouts | `ai/litellm-config.yaml` (load tests use alias `load-test`, which Langfuse never sees) |
 | Who may call LiteLLM, what LiteLLM may reach | `ai/network-policy.yaml` (callers need the label `tradeflow/llm-client: "true"`) |
 | What LiteLLM sends to Langfuse | `callbacks` in `ai/litellm-config.yaml`, env in `ai/litellm.yaml`, secret `langfuse-keys` |
