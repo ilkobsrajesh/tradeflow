@@ -5,7 +5,7 @@ import { sleep } from 'k6';
 import { Trend, Counter, Rate } from 'k6/metrics';
 
 const RULES = RULES_JSON;
-const SIZE = __ENV.SIZE || 'short';  // short: one rule; assistant: about the size of a real assistant prompt
+const SIZE = __ENV.SIZE || 'short';  // input tokens: short about 90, long about 890, assistant about 2,000 (the real mean is 1,936)
 const answerTime = new Trend('answer_s'), outTokens = new Counter('out_tokens'), inTokens = new Counter('in_tokens'), failed = new Rate('failed');
 
 export const options = {
@@ -14,7 +14,7 @@ export const options = {
 };
 
 export default function () {
-  const n = SIZE === 'short' ? 1 : 24;
+  const n = { short: 1, long: 24, assistant: 56 }[SIZE];
   const first = Math.floor(Math.random() * RULES.length);  // another text each time, so the model cannot reuse the whole prompt
   const text = Array.from({ length: n }, (_, i) => RULES[(first + i) % RULES.length]).join('\n');
   const r = http.post('http://litellm.ai.svc.cluster.local:4000/v1/chat/completions', JSON.stringify({

@@ -1,0 +1,10 @@
+{"size":"short","vus":1,"answers":25,"failed":0,"p50_s":2.47,"p95_s":2.55,"max_s":2.58,"out_tokens_per_s":40.6,"in_tokens_per_answer":88,"seconds":62}
+{"size":"short","vus":2,"answers":26,"failed":0,"p50_s":4.8,"p95_s":5.01,"max_s":5.04,"out_tokens_per_s":41.5,"in_tokens_per_answer":91,"seconds":63}
+{"size":"short","vus":3,"answers":28,"failed":0,"p50_s":7,"p95_s":7.35,"max_s":7.35,"out_tokens_per_s":42.4,"in_tokens_per_answer":94,"seconds":66}
+{"size":"short","vus":4,"answers":29,"failed":0,"p50_s":9.3,"p95_s":9.61,"max_s":9.61,"out_tokens_per_s":42.7,"in_tokens_per_answer":92,"seconds":68}
+{"size":"short","vus":6,"answers":31,"failed":0,"p50_s":13.92,"p95_s":14.23,"max_s":14.23,"out_tokens_per_s":42.9,"in_tokens_per_answer":91,"seconds":72}
+{"size":"long","vus":1,"answers":15,"failed":0,"p50_s":4.34,"p95_s":4.49,"max_s":4.63,"out_tokens_per_s":23.6,"in_tokens_per_answer":888,"seconds":63}
+{"size":"long","vus":2,"answers":19,"failed":0,"p50_s":6.8,"p95_s":8.65,"max_s":8.81,"out_tokens_per_s":29.9,"in_tokens_per_answer":887,"seconds":64}
+{"size":"long","vus":3,"answers":24,"failed":0,"p50_s":8.38,"p95_s":9.47,"max_s":11.36,"out_tokens_per_s":34.8,"in_tokens_per_answer":892,"seconds":69}
+{"size":"long","vus":4,"answers":23,"failed":0,"p50_s":11.73,"p95_s":15.89,"max_s":16.1,"out_tokens_per_s":32.6,"in_tokens_per_answer":884,"seconds":70}
+{"memory_samples": 120, "max_pressure_level": 2, "min_free_percent": 25, "pages_swapped_out": 150380}
