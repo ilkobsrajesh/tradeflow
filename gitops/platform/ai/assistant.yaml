@@ -11,7 +11,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: assistant
-          image: tradeflow/assistant:0.3.0
+          image: tradeflow/assistant:0.4.0
           imagePullPolicy: Never
           ports: [{ name: http, containerPort: 8080 }]
           envFrom:
@@ -20,7 +20,7 @@ spec:
           env:
             - { name: LLM_BASE_URL, value: "http://litellm.ai.svc.cluster.local:4000" }
             - { name: LLM_MODEL, value: assistant }
-            - { name: PROMPT_VERSION, value: v1.1 }
+            - { name: PROMPT_VERSION, value: v1.1 }  # used only when flagd does not answer; see flagd-releases.yaml
             - { name: QDRANT_URL, value: "http://qdrant.ai.svc.cluster.local:6333" }
             - { name: RERANK_URL, value: "http://reranker.ai.svc.cluster.local:8080" }
             - { name: RAG_MIN_SIMILARITY, value: "0.28" }  # midpoint of evals/assistant/threshold.jsonl
@@ -65,6 +65,10 @@ spec:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: tradeflow } }
           podSelector: { matchLabels: { app: postgres } }
       ports: [{ protocol: TCP, port: 5432 }]
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: tradeflow } }
+          podSelector: { matchLabels: { app: flagd } }
+      ports: [{ protocol: TCP, port: 8016 }]
     - to:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: observability } }
           podSelector: { matchLabels: { app.kubernetes.io/name: otel-agent-collector } }

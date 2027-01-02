@@ -14,18 +14,20 @@ spec:
   replicas: 1
   selector: { matchLabels: { app: flagd } }
   template:
-    metadata: { labels: { app: flagd } }
+    metadata: { labels: { app: flagd }, annotations: { tradeflow/releases-version: "1" } }  # raise it when flagd-releases.yaml changes
     spec:
       enableServiceLinks: false
       containers:
         - name: flagd
           image: ghcr.io/open-feature/flagd:v0.20.0
-          args: ["start", "--uri", "file:/etc/flagd/flags.json"]
+          args: ["start", "--uri", "file:/etc/flagd/flags.json", "--uri", "file:/etc/flagd-releases/flags.json"]
           ports: [{ containerPort: 8013 }, { containerPort: 8016 }]
-          volumeMounts: [{ name: flags, mountPath: /etc/flagd }]
+          volumeMounts: [{ name: flags, mountPath: /etc/flagd }, { name: releases, mountPath: /etc/flagd-releases }]
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { memory: 64Mi }
       volumes:
         - name: flags
           configMap: { name: flagd-flags }
+        - name: releases
+          configMap: { name: flagd-releases }
