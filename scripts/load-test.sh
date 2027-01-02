@@ -32,7 +32,8 @@ print(pathlib.Path("loadtest/local-model.js").read_text().replace("= RULES_JSON"
 PY
 )"
 stage() { printf '%s' "${SCRIPT}" | K exec -i load-test -- k6 run --quiet --no-usage-report -e SIZE="$1" -e VUS="$2" -e SECONDS="$3" -; }
-stage short 1 5 >/dev/null  # loads the model, not counted
+WARM="$(stage short 1 5)"  # loads the model, not counted
+python3 -c 'import json,sys; sys.exit(json.loads(sys.argv[1])["failed"] > 0)' "${WARM}" || { echo "Warm-up failed, nothing measured (does the key allow alias load-test?): ${WARM}"; exit 1; }
 : > "${OUT}"; MEMLOG="$(mktemp)"
 SWAP0="$(vm_stat | awk '/Swapouts/ {gsub("\\.","",$2); print $2}')"
 ( while true; do echo "$(sysctl -n kern.memorystatus_vm_pressure_level) $(memory_pressure | awk '/free percentage/ {gsub("%","",$5); print $5}')"; sleep 5; done > "${MEMLOG}" ) & MEM=$!
