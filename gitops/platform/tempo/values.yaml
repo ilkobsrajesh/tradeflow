@@ -7,7 +7,7 @@ tempo:
         http: { endpoint: "0.0.0.0:4318" }
   resources:
     requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 512Mi }
+    limits: { memory: 1Gi }  # 512Mi was OOM-killed while traces were read (incident 10)
 persistence:
   enabled: true
   size: 5Gi
