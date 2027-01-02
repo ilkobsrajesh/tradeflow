@@ -14,7 +14,7 @@ spec:
   replicas: 1
   selector: { matchLabels: { app: flagd } }
   template:
-    metadata: { labels: { app: flagd }, annotations: { tradeflow/releases-version: "1" } }  # raise it when flagd-releases.yaml changes
+    metadata: { labels: { app: flagd }, annotations: { tradeflow/releases-version: "2" } }  # raise it when flagd-releases.yaml changes
     spec:
       enableServiceLinks: false
       containers:

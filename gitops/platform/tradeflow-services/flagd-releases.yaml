@@ -8,7 +8,8 @@ data:
     {"flags": {
       "assistant-prompt": {
         "state": "ENABLED",
-        "variants": {"v1.1": "v1.1"},
-        "defaultVariant": "v1.1"
+        "variants": {"v1.1": "v1.1", "v2": "v2"},
+        "defaultVariant": "v1.1",
+        "targeting": {"fractional": [["v1.1", 90], ["v2", 10]]}
       }
     }}
